@@ -1,0 +1,62 @@
+
+.senro-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-12);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.senro-skeleton__bar {
+  display: block;
+  height: var(--size-12);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.senro-skeleton__media {
+  width: 100%;
+  height: var(--size-100);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--fill) 70%, var(--border));
+}
+
+.senro-skeleton__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-8);
+}
+
+/* ===== 卡片：封面 + 文案行 ===== */
+.senro-skeleton--card {
+  width: 224px;
+  padding: var(--size-16);
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+  gap: var(--size-16);
+
+  .senro-skeleton__bar {
+    height: var(--size-16);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--fill) 55%, var(--border));
+  }
+}
+
+/* ===== 脉冲 ===== */
+.senro-skeleton--animated {
+  .senro-skeleton__bar,
+  .senro-skeleton__media {
+    animation: senro-skeleton-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes senro-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}

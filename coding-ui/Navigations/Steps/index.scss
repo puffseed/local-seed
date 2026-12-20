@@ -1,0 +1,264 @@
+.senro-steps {
+  position: relative;
+  width: 100%;
+
+  /* 节点直径：与 &__node 宽高一致，供轨道垂直居中 */
+  --senro-steps-node: 24px;
+  --senro-steps-track-h: 8px;
+
+  /* 横式状态行预估高度（徽标行高 + 与节点间距），供轨道底对齐 */
+  --senro-steps-status-block: calc(var(--size-12, 12px) + 22px);
+
+  &--horizontal {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: var(--size-8, 8px);
+    padding-top: 0;
+  }
+
+  &--vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  &__track {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    /* 横式：标题在上、节点居中、状态在下 → 轨道相对底部状态块对齐节点 */
+    top: auto;
+    bottom: calc(
+      var(--senro-steps-status-block) + var(--senro-steps-node) / 2 - var(--senro-steps-track-h) / 2
+    );
+    height: var(--senro-steps-track-h);
+    border-radius: 999px;
+    background: var(--border, #535353);
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  &--simple &__track {
+    bottom: calc(var(--senro-steps-node) / 2 - var(--senro-steps-track-h) / 2);
+  }
+
+  &__bar {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--success, #00cd00);
+    transition: width var(--dur-base, 0.3s) var(--ease-apple, ease);
+  }
+
+  &__item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  /* 横式：标题区 | 节点 | 状态 —— 1fr 顶对齐，节点与状态贴底同一基线 */
+  &--horizontal &__item {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas:
+      'main'
+      'head'
+      'status';
+    justify-items: center;
+  }
+
+  &--horizontal &__body {
+    display: contents;
+  }
+
+  &--horizontal &__main {
+    grid-area: main;
+    align-self: start;
+    margin-bottom: var(--size-12, 12px);
+  }
+
+  &--horizontal &__head {
+    grid-area: head;
+  }
+
+  &--horizontal &__status {
+    grid-area: status;
+    margin-top: var(--size-12, 12px);
+  }
+
+  &--vertical &__item {
+    flex-direction: row;
+    align-items: stretch;
+    text-align: left;
+    margin-bottom: var(--size-32, 32px);
+
+    &:last-child {
+      margin-bottom: 0;
+
+      .senro-steps__vline {
+        display: none;
+      }
+    }
+  }
+
+  &__head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  &--vertical &__head {
+    justify-content: center;
+    align-self: stretch;
+  }
+
+  &__body {
+    min-width: 0;
+  }
+
+  &--vertical &__body {
+    /* 竖式：标题/描述在左，状态标签在右（同一行） */
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-8, 8px) var(--size-12, 12px);
+    margin-left: var(--size-12, 12px);
+    padding-bottom: var(--size-4, 4px);
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__node {
+    width: var(--senro-steps-node);
+    height: var(--senro-steps-node);
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-12, 12px);
+    font-weight: 600;
+    background: var(--muted, #535353);
+    color: #fff;
+    transform: scale(0.85);
+    transition:
+      transform var(--dur-base, 0.25s) var(--ease-apple, ease),
+      background var(--dur-base, 0.25s) var(--ease-apple, ease);
+  }
+
+  &__check {
+    width: 0.85em;
+    height: 0.85em;
+  }
+
+  &__vline {
+    position: absolute;
+    /* 从居中节点下沿接到下一步间距 */
+    top: calc(50% + var(--senro-steps-node) / 2 + 2px);
+    bottom: calc(-1 * var(--size-32, 32px));
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--border, #e2e8f0);
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
+  /* 竖式：标题与描述左右排布 */
+  &--vertical &__main {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--size-8, 8px);
+  }
+
+  &__title {
+    font-size: var(--fs-14, 14px);
+    font-weight: 600;
+    color: var(--muted);
+    line-height: var(--lh-22, 22px);
+  }
+
+  &__desc {
+    margin-top: 2px;
+    font-size: var(--fs-12, 12px);
+    color: var(--muted);
+  }
+
+  &--vertical &__desc {
+    margin-top: 0;
+  }
+
+  &__status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    background: var(--surface-muted, #f1f5f9);
+    color: var(--muted);
+  }
+
+  &--vertical &__status {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .is-finish &__node,
+  .is-process &__node {
+    transform: scale(1);
+    background: var(--success, #00cd00);
+  }
+
+  .is-process &__node {
+    background: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+
+  .is-error &__node {
+    transform: scale(1);
+    background: var(--error);
+  }
+
+  .is-finish &__title,
+  .is-process &__title {
+    color: var(--title);
+  }
+
+  .is-finish &__status {
+    background: color-mix(in srgb, var(--success) 18%, transparent);
+    color: var(--success);
+  }
+
+  .is-process &__status {
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--primary);
+  }
+
+  .is-error &__status {
+    background: color-mix(in srgb, var(--error) 16%, transparent);
+    color: var(--error);
+  }
+
+  &--vertical .is-finish &__vline {
+    background: var(--success);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-steps__bar,
+  .senro-steps__node {
+    transition: none;
+  }
+}

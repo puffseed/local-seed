@@ -1,0 +1,120 @@
+
+.senro-checkbox {
+  /* 相对定位：约束内部绝对隐藏的 native input，避免聚焦时相对祖先定位并撑大滚动区底部空白 */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-8);
+  cursor: pointer;
+  user-select: none;
+  font-family: inherit;
+  color: var(--main-text);
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  transition: color var(--dur-fast) ease;
+
+  &:hover:not(.senro-checkbox--disabled) {
+    color: var(--title);
+  }
+}
+
+/* 原生 input：仅承载语义 / 键盘焦点，视觉隐藏（裁剪在选项盒内，不参与外层滚动高度） */
+.senro-checkbox__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+
+  &:focus-visible ~ .senro-checkbox__box {
+    box-shadow: 0 0 0 3px var(--primary-bg);
+  }
+}
+
+/* 自绘方框：视觉全部由 SVG 描边承载（rect 方框 + polyline 对勾），box 仅作布局与焦点环容器 */
+.senro-checkbox__box {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-14);
+  height: var(--size-14);
+  transition: box-shadow var(--dur-fast) ease;
+}
+
+/* 描边图标：颜色随状态切换（未选中描边色 → 悬停 / 选中 / 半选主题色） */
+.senro-checkbox__mark {
+  width: 100%;
+  height: 100%;
+  color: var(--border-strong, var(--border));
+  opacity: 0.75;
+  transition: color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+
+.senro-checkbox:hover:not(.senro-checkbox--disabled) .senro-checkbox__mark {
+  color: var(--primary);
+}
+
+.senro-checkbox--checked .senro-checkbox__mark,
+.senro-checkbox--indeterminate .senro-checkbox__mark {
+  color: var(--primary);
+  opacity: 1;
+}
+
+/* 手绘方框描边动画：周长约 76，未选中 88 0 / offset 73 实底描边，选中 80 18 保留缺口笔触 */
+.senro-checkbox__mark-rect {
+  stroke-dasharray: 88 0;
+  stroke-dashoffset: 73;
+  transition: stroke-dasharray 0.35s ease, stroke-dashoffset 0.35s ease;
+}
+
+.senro-checkbox--checked .senro-checkbox__mark-rect,
+.senro-checkbox--indeterminate .senro-checkbox__mark-rect {
+  stroke-dasharray: 80 18;
+  stroke-dashoffset: 0;
+}
+
+/* 对勾书写动画：0 30 隐藏 → 30 30 画出（延后起笔，跟随方框勾勒完成） */
+.senro-checkbox__mark-check {
+  stroke-dasharray: 0 30;
+  stroke-dashoffset: 1;
+  transition: stroke-dasharray 0.35s ease 0.15s, stroke-dashoffset 0.35s ease 0.15s;
+}
+
+.senro-checkbox--checked .senro-checkbox__mark-check {
+  stroke-dasharray: 30 30;
+  stroke-dashoffset: 0;
+}
+
+/* 半选态：横线（仅 --indeterminate 类态切换显隐，选中态不显示） */
+.senro-checkbox__mark-dash {
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.senro-checkbox--indeterminate .senro-checkbox__mark-dash {
+  opacity: 1;
+}
+
+/* 文案：选中跟随主题色 */
+.senro-checkbox--checked {
+  color: var(--primary);
+}
+
+/* 禁用 */
+.senro-checkbox--disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* 选项组排布 */
+.senro-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-8) var(--size-20);
+}
+

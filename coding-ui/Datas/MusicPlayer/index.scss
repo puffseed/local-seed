@@ -1,0 +1,177 @@
+
+/* 黑色播放卡：参考 Apple Music 风格；专辑封面 / 强调渐变经组件 Token 可覆写换肤 */
+.senro-music {
+  --senro-music-album: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  --senro-music-accent: linear-gradient(90deg, #00c6ff, #0072ff);
+  --senro-music-accent-bar: linear-gradient(180deg, #00c6ff, #0072ff);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(420px, 100%);
+  padding: 18px;
+  border-radius: 35px;
+  background: #000;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+
+/* ===== 曲目信息行 ===== */
+.senro-music__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.senro-music__album {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--senro-music-album);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+}
+
+.senro-music__detail {
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.senro-music__title {
+  overflow: hidden;
+  font-size: 1.3em;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.senro-music__artist {
+  margin-top: 2px;
+  font-size: 0.9em;
+  color: #d1d1d6;
+}
+
+/* 跳动音量条：播放中弹跳，暂停冻结 */
+.senro-music__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 38px;
+  height: 32px;
+}
+
+.senro-music__bar {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--senro-music-accent-bar);
+  animation: senro-music-bounce 0.8s infinite ease-in-out;
+  animation-delay: var(--delay, 0s);
+}
+
+.senro-music.is-paused .senro-music__bar {
+  animation-play-state: paused;
+}
+
+@keyframes senro-music-bounce {
+  0%,
+  100% {
+    height: 6px;
+  }
+
+  50% {
+    height: 26px;
+  }
+}
+
+/* ===== 计时与进度 ===== */
+.senro-music__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.senro-music__time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8em;
+  color: #8e8e93;
+}
+
+.senro-music__track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  overflow: visible;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.senro-music__fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--senro-music-accent);
+}
+
+.senro-music__handle {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+}
+
+/* ===== 按键行 ===== */
+.senro-music__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.senro-music__main-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+  gap: 20px;
+  margin-left: 40px;
+}
+
+.senro-music__ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.05);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}

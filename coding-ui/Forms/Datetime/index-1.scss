@@ -1,0 +1,84 @@
+
+.senro-datetime {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.senro-datetime--disabled {
+  opacity: 0.7;
+}
+
+/* ===== 触发器 ===== */
+.senro-datetime__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-8);
+  width: 100%;
+  height: var(--size-32);
+  padding: 0 var(--size-10) 0 var(--size-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--main-text);
+  font-family: inherit;
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--primary-border);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--primary-border);
+    box-shadow: 0 0 0 3px var(--primary-bg);
+  }
+
+  &:disabled {
+    background: var(--fill);
+    cursor: not-allowed;
+  }
+}
+
+.senro-datetime__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &--empty {
+    color: var(--secondary-text);
+    opacity: 0.7;
+  }
+}
+
+.senro-datetime__icon {
+  flex-shrink: 0;
+  color: var(--secondary-text);
+}
+
+/* ===== 清空 ===== */
+.senro-datetime__clear {
+  position: absolute;
+  right: var(--size-30);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-20);
+  height: var(--size-20);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--secondary-text);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--error);
+    background: var(--fill);
+  }
+}

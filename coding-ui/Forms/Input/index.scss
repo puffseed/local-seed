@@ -1,0 +1,231 @@
+
+/* 外壳：普通单框与复合型共用；非复合时透明承接宽度 */
+.senro-input-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.senro-input-wrap--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+
+  .senro-input__addon,
+  .senro-input__addon :deep(*) {
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+/* ===== 复合型前置 / 后置 ===== */
+.senro-input__addon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--size-12);
+  border: var(--border-1) solid var(--border);
+  background: var(--surface-muted, color-mix(in srgb, var(--fill) 88%, var(--title) 4%));
+  color: var(--secondary-text);
+  font-family: inherit;
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  white-space: nowrap;
+
+  :deep(button),
+  :deep(.senro-select),
+  :deep(.senro-tabs) {
+    margin: 0;
+  }
+
+  /* 插槽内 Select / 按钮贴齐 addon，去掉多余描边感 */
+  :deep(.senro-select),
+  :deep(.senro-input-wrap) {
+    width: auto;
+    min-width: 96px;
+  }
+
+  :deep(.senro-select .senro-select__trigger),
+  :deep(button) {
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+.senro-input__addon--prepend {
+  border-right: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.senro-input__addon--append {
+  border-left: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.senro-input {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-6);
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: var(--size-30);
+  padding: 0 var(--size-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--title);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+
+  &--small {
+    height: var(--size-24);
+    padding: 0 var(--size-8);
+    gap: var(--size-4);
+  }
+}
+
+.senro-input-wrap--small .senro-input__addon {
+  padding: 0 var(--size-8);
+}
+
+.senro-input--with-prepend {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.senro-input--with-append {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.senro-input--focused {
+  border-color: var(--primary-border);
+  box-shadow: 0 0 0 3px var(--primary-bg);
+  z-index: 1;
+}
+
+.senro-input--disabled {
+  cursor: not-allowed;
+
+  .senro-input__control,
+  .senro-input__suffix-btn,
+  .senro-input__prefix,
+  .senro-input__suffix,
+  .senro-input__count {
+    cursor: not-allowed;
+  }
+}
+
+/* 非复合单框禁用：自身降透明度（复合型由 wrap 统一降透） */
+.senro-input-wrap:not(.senro-input-wrap--composite):not(.senro-input-wrap--disabled)
+  > .senro-input--disabled {
+  opacity: 0.55;
+}
+
+.senro-input-wrap--disabled > .senro-input--disabled {
+  opacity: 1;
+}
+
+.senro-input__control {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--title);
+  font-family: inherit;
+  /* puffseed：已输入文案 14px；占位提示单独 12px */
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  outline: none;
+
+  &::placeholder {
+    color: var(--secondary-text);
+    opacity: 0.7;
+    font-size: var(--fs-12);
+    line-height: var(--lh-20);
+  }
+
+  /* Edge / IE：隐藏原生密码可见切换与清除钮，避免与组件后缀眼睛图标叠成双眼睛 */
+  &::-ms-reveal,
+  &::-ms-clear {
+    display: none;
+  }
+}
+
+/* small：字号强制 12px（含占位） */
+.senro-input--small .senro-input__control {
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+
+  &::placeholder {
+    font-size: var(--fs-12);
+    line-height: var(--lh-20);
+  }
+}
+
+/* 移动端：输入字号提升到 16px，避免 iOS Safari 聚焦 <16px 输入框时强制缩放页面；占位仍保持 12px */
+@media (max-width: 640px) {
+  .senro-input__control {
+    font-size: var(--fs-16);
+    line-height: var(--lh-24);
+
+    &::placeholder {
+      font-size: var(--fs-12);
+      line-height: var(--lh-20);
+    }
+  }
+}
+
+.senro-input__prefix,
+.senro-input__suffix {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  color: var(--secondary-text);
+}
+
+.senro-input__suffix-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-20);
+  height: var(--size-20);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--secondary-text);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    background: var(--separator);
+    color: var(--title);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.senro-input__count {
+  flex-shrink: 0;
+  color: var(--secondary-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+}
+

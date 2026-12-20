@@ -1,0 +1,31 @@
+
+/* 细密方格背景纹（对齐首页 / personal-branding 网格优化版） */
+.senro-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 20px 30px;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.senro-background--masked {
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 60%, transparent 100%);
+}
+
+/* 棋盘格纹：45° 四层渐变拼合（格色接语义标题色淡染，随外观换肤） */
+.senro-background--checker {
+  --senro-bg-checker: color-mix(in srgb, var(--title) 20%, transparent);
+
+  background-image:
+    linear-gradient(45deg, var(--senro-bg-checker) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--senro-bg-checker) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--senro-bg-checker) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--senro-bg-checker) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}

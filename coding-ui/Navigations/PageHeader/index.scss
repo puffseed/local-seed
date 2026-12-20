@@ -1,0 +1,66 @@
+.senro-page-header {
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+  min-height: var(--size-40, 40px);
+  color: var(--main-text);
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-4);
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--main-text);
+    font: inherit;
+    font-size: var(--fs-14);
+    line-height: var(--lh-22);
+    cursor: pointer;
+    transition: color var(--dur-fast) ease;
+
+    &:hover {
+      color: var(--primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+  }
+
+  &__back-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+
+  &__divider {
+    width: 1px;
+    height: var(--size-16);
+    flex-shrink: 0;
+    background: var(--separator);
+  }
+
+  &__main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    gap: var(--size-12);
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--title);
+    font-size: var(--fs-16);
+    font-weight: 600;
+    line-height: var(--lh-24);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

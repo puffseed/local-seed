@@ -1,0 +1,112 @@
+.senro-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.senro-select__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  width: 100%;
+  min-width: 0;
+  height: var(--size-30);
+  padding: 0 var(--size-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--title);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background var(--dur-fast) ease;
+
+  .senro-select--small & {
+    height: var(--size-24);
+    padding: 0 var(--size-8);
+    gap: var(--size-4);
+  }
+
+  &:hover {
+    border-color: var(--primary-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.senro-select--open .senro-select__trigger {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-bg);
+}
+
+.senro-select--disabled .senro-select__trigger {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.senro-select__prefix {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  color: var(--secondary-text);
+}
+
+.senro-select__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--title);
+  font-family: inherit;
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+
+  .senro-select--small & {
+    font-size: var(--fs-12);
+    line-height: var(--lh-20);
+  }
+
+  &--placeholder {
+    color: var(--secondary-text);
+  }
+}
+
+.senro-select__suffix {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4);
+  color: var(--secondary-text);
+}
+
+.senro-select__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-16);
+  height: var(--size-16);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--separator);
+  color: var(--secondary-text);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--title);
+  }
+}
+
+.senro-select__arrow {
+  transition: transform var(--dur-fast) ease;
+}
+
+.senro-select--open .senro-select__arrow {
+  transform: rotate(180deg);
+}
+

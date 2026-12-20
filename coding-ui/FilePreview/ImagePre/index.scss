@@ -1,0 +1,363 @@
+
+.senro-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: rgba(12, 12, 14, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* 顶栏 */
+.senro-viewer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-16);
+  padding: var(--size-16) var(--size-20);
+}
+
+.senro-viewer__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4);
+  min-width: 0;
+}
+
+/* 关闭按钮：顶栏深色遮罩上覆盖浅色描边 / 文字，保证对比度 */
+.senro-viewer__close {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+}
+
+.senro-viewer__title {
+  color: #ffffff;
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.senro-viewer__sub {
+  color: rgba(255, 255, 255, 0.66);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 舞台：左右箭头 + 居中裁剪盒 */
+.senro-viewer__stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-16);
+  min-height: 0;
+  padding: 0 var(--size-12);
+  /* 放大超出适配尺寸时在舞台范围内裁剪，避免盖住顶栏与工具舱 */
+  overflow: hidden;
+}
+
+.senro-viewer__crop {
+  position: relative;
+  flex-shrink: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5);
+  transition:
+    width var(--dur-base) var(--ease-apple),
+    height var(--dur-base) var(--ease-apple),
+    transform 0.2s var(--ease-apple);
+}
+
+.senro-viewer__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+
+  &--loaded {
+    opacity: 1;
+  }
+}
+
+.senro-viewer__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.senro-viewer__spinner {
+  width: var(--size-30);
+  height: var(--size-30);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  border-radius: var(--radius-pill);
+  animation: senro-viewer-spin 0.8s linear infinite;
+}
+
+@keyframes senro-viewer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.senro-viewer__error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-16);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  text-align: center;
+}
+
+.senro-viewer__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-40);
+  height: var(--size-40);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.26);
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+/* 底部工具舱：单行悬浮玻璃舱，比例 / 旋转 / 下载 一体化 */
+.senro-viewer__toolbar {
+  position: absolute;
+  bottom: var(--size-24);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+  max-width: calc(100vw - var(--size-32));
+  padding: var(--size-8) var(--size-16);
+  border: var(--border-1) solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
+  background: rgba(24, 24, 28, 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%);
+}
+
+.senro-viewer__ratios {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4);
+}
+
+/* 缩放组：− / 百分比 / + */
+.senro-viewer__zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4);
+}
+
+.senro-viewer__zoom-value {
+  min-width: 38px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.senro-viewer__ratio {
+  height: var(--size-30);
+  padding: 0 var(--size-12);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  &--active {
+    background: #ffffff;
+    color: #1a1a1c;
+    font-weight: 600;
+
+    &:hover {
+      background: #ffffff;
+      color: #1a1a1c;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.9);
+    outline-offset: var(--border-1);
+  }
+}
+
+.senro-viewer__ops {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4);
+}
+
+.senro-viewer__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-30);
+  height: var(--size-30);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.9);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.senro-viewer__divider {
+  width: var(--border-1);
+  height: var(--size-16);
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.senro-viewer__download {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-6);
+  height: var(--size-30);
+  margin-inline: var(--size-10) var(--size-4);
+  padding: 0 var(--size-16);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: #1a1a1c;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    transform: scale(1.04);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.9);
+    outline-offset: 2px;
+  }
+}
+
+/* 开合过渡 */
+.senro-viewer-fade-enter-active,
+.senro-viewer-fade-leave-active {
+  transition: opacity var(--dur-base) ease;
+}
+
+.senro-viewer-fade-enter-from,
+.senro-viewer-fade-leave-to {
+  opacity: 0;
+}
+
+@media (max-width: 640px) {
+  .senro-viewer__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+
+    &--prev {
+      left: var(--size-10);
+      transform: translateY(-50%);
+    }
+
+    &--next {
+      right: var(--size-10);
+      transform: translateY(-50%);
+    }
+  }
+
+  .senro-viewer__stage {
+    gap: 0;
+  }
+
+  .senro-viewer__toolbar {
+    bottom: var(--size-12);
+    gap: var(--size-8);
+    padding: var(--size-6) var(--size-10);
+  }
+
+  .senro-viewer__ratio {
+    padding: 0 var(--size-8);
+  }
+}

@@ -1,0 +1,65 @@
+
+.senro-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--size-24) var(--size-16);
+
+  &__icon {
+    width: var(--size-48);
+    height: var(--size-48);
+    flex-shrink: 0;
+  }
+
+  /* 加载态旋转图示：20px 紧凑尺寸（文字上方留白随文案间距） */
+  &__spinner {
+    width: var(--size-20);
+    height: var(--size-20);
+    flex-shrink: 0;
+    margin-top: var(--size-8);
+    animation: senro-empty-spin 0.9s linear infinite;
+  }
+
+  @keyframes senro-empty-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .senro-empty__spinner {
+      animation: none;
+    }
+  }
+
+  &__text {
+    margin: var(--size-8) 0 0;
+    color: var(--secondary-text);
+    font-size: var(--fs-14);
+    line-height: var(--lh-22);
+    text-align: center;
+  }
+
+  &__extra {
+    margin-top: var(--size-12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--size-8);
+  }
+}
+
+/* 紧凑态：表格单元格 / 卡片内嵌 */
+.senro-empty--compact {
+  padding: var(--size-8) var(--size-8);
+
+  .senro-empty__icon {
+    width: var(--size-32);
+    height: var(--size-32);
+  }
+
+  .senro-empty__text {
+    margin-top: var(--size-6);
+    font-size: var(--fs-12);
+  }
+}

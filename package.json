@@ -1,0 +1,55 @@
+{
+  "name": "LocalSeed",
+  "private": true,
+  "version": "0.1.0",
+  "description": "普菲森德开源 · LocalSeed —— 本机离线 AI 应用开发底座（自然语言问答）",
+  "author": "波仔椿",
+  "type": "module",
+  "main": "electron/main/index.cjs",
+  "scripts": {
+    "start": "node scripts/prepare-dist-if-missing.cjs && node server.js",
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:127.0.0.1:5173 && electron .\"",
+    "icons:generate": "node scripts/generate-icons.cjs",
+    "build:win:setup": "node scripts/ensure-web-dist.cjs && node scripts/build-desktop.cjs --win setup",
+    "build:win:exe": "node scripts/ensure-web-dist.cjs && node scripts/build-desktop.cjs --win nsis",
+    "build:win:msi": "node scripts/ensure-web-dist.cjs && node scripts/build-desktop.cjs --win msi",
+    "build:mac": "node scripts/ensure-web-dist.cjs && node scripts/build-desktop.cjs --mac dmg",
+    "build:linux": "node scripts/ensure-web-dist.cjs && node scripts/build-desktop.cjs --linux AppImage"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.10.0",
+    "@vitest/coverage-v8": "5.0.0",
+    "@vue/test-utils": "^2.6.0",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^31.7.0",
+    "electron-builder": "^25.1.8",
+    "jsdom": "^25.0.1",
+    "vitest": "5.0.0",
+    "vue-tsc": "^2.1.10",
+    "wait-on": "^8.0.1"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true,
+    "electron@31.7.7": true,
+    "@parcel/watcher@2.6.0": true,
+    "node-llama-cpp@3.22.4": true
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^6.0.10",
+    "node-llama-cpp": "^3.22.4",
+    "sass": "^1.81.0",
+    "typescript": "^5.6.3",
+    "vite": "8.3.3",
+    "vite-plugin-compression2": "^2.5.4",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  }
+}

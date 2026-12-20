@@ -1,0 +1,98 @@
+
+/* 整页缺省态：视口居中，底色交由宿主页面 / 应用根容器承担 */
+.visit-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--size-48) var(--size-24);
+}
+
+.visit-notice__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-16);
+  text-align: center;
+}
+
+/* 插画：画布裁紧内容（高宽比随 viewBox），盾牌与底座分层入场（上浮 + 淡入） */
+.visit-notice__art {
+  width: min(56vw, 240px);
+  display: block;
+  animation: visit-notice-art-rise 0.6s var(--ease-apple) both;
+}
+
+/* 底座网格：颜色随主题分隔线 Token，深浅色外观自适应 */
+.visit-notice__art-base {
+  color: var(--separator);
+}
+
+/* 自动访问倒计时：小字号弱化提示，数字等宽防跳动 */
+.visit-notice__countdown {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--secondary-text);
+  font-variant-numeric: tabular-nums;
+  animation: visit-notice-rise 0.55s var(--ease-apple) 0.06s both;
+}
+
+.visit-notice__title {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 600;
+  color: var(--title);
+  animation: visit-notice-rise 0.55s var(--ease-apple) 0.1s both;
+}
+
+/* 目标链接：小字号弱化灰字，超长自动换行（访客可完整核对地址） */
+.visit-notice__url {
+  margin: 0;
+  max-width: min(560px, 84vw);
+  font-size: var(--fs-12);
+  color: var(--secondary-text);
+  word-break: break-all;
+  line-height: var(--lh-20);
+  animation: visit-notice-rise 0.55s var(--ease-apple) 0.18s both;
+}
+
+/* 继续访问按钮：入场后落位，留出上方呼吸间距 */
+.visit-notice__continue {
+  margin-top: var(--size-12);
+  animation: visit-notice-rise 0.55s var(--ease-apple) 0.26s both;
+}
+
+/* ===== 关键帧 ===== */
+
+@keyframes visit-notice-art-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes visit-notice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 减弱动态效果：动画全部关闭，内容直接可见 */
+@media (prefers-reduced-motion: reduce) {
+  .visit-notice__art,
+  .visit-notice__countdown,
+  .visit-notice__title,
+  .visit-notice__url,
+  .visit-notice__continue {
+    animation: none !important;
+  }
+}

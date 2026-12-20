@@ -1,0 +1,211 @@
+
+.senro-search {
+  --senro-box: var(--size-30);
+  --senro-expand: 290px;
+  --senro-radius: var(--radius-sm);
+  --senro-fs: var(--fs-14);
+  --senro-lh: var(--lh-22);
+  --senro-clear: var(--size-20);
+  /* Pearl 玻璃质感（同主要按钮色体系；随外观主题联动） */
+  --senro-search-bg: var(--primary);
+  --senro-search-bg-hover: var(--primary-hover);
+  --senro-search-text: rgba(255, 255, 255, 0.88);
+
+  /* 根节点即视觉胶囊（Pearl 主要按钮质感）：折叠为方块宽，展开过渡到完整宽度；
+     仅根节点做 width 动画（避免与内部 input 双重布局回流导致卡顿） */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: var(--senro-box);
+  min-width: var(--senro-box);
+  max-width: 100%;
+  height: var(--senro-box);
+  overflow: hidden;
+  border-radius: var(--senro-radius);
+  background-color: var(--senro-search-bg);
+  box-shadow:
+    inset 0 1.5px 4px rgba(255, 255, 255, 0.3),
+    inset 0 -0.5px 1.5px rgba(0, 0, 0, 0.7),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.22);
+  transition:
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s ease;
+
+  /* 顶部大椭圆光斑（按钮 ::before 同构） */
+  &::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    left: -15%;
+    right: -15%;
+    top: -100%;
+    bottom: 25%;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.14);
+    transition: transform 0.24s ease;
+  }
+
+  /* 顶部渐变光泽（按钮 ::after 同构） */
+  &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    left: 6%;
+    right: 6%;
+    top: 12%;
+    bottom: 40%;
+    border-radius: var(--senro-radius);
+    box-shadow: inset 0 4px 4px -4px rgba(255, 255, 255, 0.8);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0) 100%);
+    transition: opacity 0.24s ease, transform 0.24s ease;
+  }
+
+  &:hover {
+    background-color: var(--senro-search-bg-hover);
+
+    &::before {
+      transform: translateY(-5%);
+    }
+
+    &::after {
+      opacity: 0.4;
+      transform: translateY(5%);
+    }
+  }
+
+  &:focus-within {
+    box-shadow:
+      inset 0 1.5px 4px rgba(255, 255, 255, 0.3),
+      inset 0 -0.5px 1.5px rgba(0, 0, 0, 0.7),
+      inset 0 -2px 4px rgba(255, 255, 255, 0.5),
+      0 2px 8px rgba(0, 0, 0, 0.22),
+      0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+
+  /* small：高 24px，字号强制 12px（与 Input / Select 同档） */
+  &--small {
+    --senro-box: var(--size-24);
+    --senro-fs: var(--fs-12);
+    --senro-lh: var(--lh-20);
+    --senro-clear: var(--size-16);
+    --senro-expand: 240px;
+  }
+}
+
+.senro-search--expanded {
+  width: var(--senro-search-expand, var(--senro-expand));
+}
+
+/* ===== 输入框：始终 width:100% 随根节点，避免与根节点双重 width 动画 ===== */
+.senro-search__input {
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: transparent;
+  caret-color: #fff;
+  font-family: inherit;
+  font-size: var(--senro-fs);
+  line-height: var(--senro-box);
+  cursor: pointer;
+  transition: color 0.18s ease, padding 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &::placeholder {
+    color: transparent;
+    font-size: var(--fs-12);
+    line-height: var(--senro-box);
+    transition: color 0.18s ease;
+  }
+}
+
+/* 展开：白色文字 / 半透明白 placeholder + 左侧让出图标位；cursor: none 还原参考稿 */
+.senro-search--expanded .senro-search__input {
+  padding: 0 var(--size-24) 0 calc(var(--senro-box) + var(--size-8));
+  color: var(--senro-search-text);
+  font-size: var(--senro-fs);
+  cursor: none;
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: var(--fs-12);
+    line-height: var(--senro-box);
+  }
+}
+
+/* ===== 图标：白色放大镜，两态均浮于胶囊之上；悬停旋转 360° ===== */
+.senro-search__icon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--senro-box);
+  height: var(--senro-box);
+  color: #fff;
+  pointer-events: none;
+  transition: transform 0.2s ease-in-out;
+
+  svg {
+    width: calc(var(--senro-box) - var(--border-1) * 2);
+    height: calc(var(--senro-box) - var(--border-1) * 2);
+    fill: currentColor;
+  }
+}
+
+/* 悬停输入框 → 图标旋转 360°（参考稿兄弟选择器交互） */
+.senro-search__input:hover + .senro-search__icon {
+  transform: rotate(360deg);
+}
+
+/* ===== 清空按钮：半透明白圆点（主色胶囊上使用） ===== */
+.senro-search__clear {
+  position: absolute;
+  right: var(--size-6);
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--senro-clear);
+  height: var(--senro-clear);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+
+  svg {
+    width: calc(var(--senro-clear) - var(--size-6));
+    height: calc(var(--senro-clear) - var(--size-6));
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+    outline-offset: 2px;
+  }
+}
+
+/* ===== 禁用 ===== */
+.senro-search--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+
+  .senro-search__input {
+    pointer-events: none;
+  }
+}
+

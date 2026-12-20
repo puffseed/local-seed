@@ -1,0 +1,84 @@
+
+.senro-skill-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-6);
+  min-width: var(--size-48);
+}
+
+.senro-skill-item__link {
+  display: flex;
+  border-radius: var(--radius-sm);
+  transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 var(--size-4) var(--size-12) color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* 图标预览区固定 1:1（30×30） */
+.senro-skill-item__icon {
+  display: block;
+  flex-shrink: 0;
+  width: var(--size-30);
+  height: var(--size-30);
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--bg);
+  object-fit: cover;
+  object-position: center;
+  box-sizing: border-box;
+
+  &--font {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-16, 16px);
+    line-height: 1;
+    color: var(--title);
+    background: var(--fill);
+  }
+
+  &--slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--title);
+    background: var(--fill);
+    overflow: hidden;
+
+    :deep(svg) {
+      width: 100%;
+      height: 100%;
+      display: block;
+      aspect-ratio: 1 / 1;
+    }
+  }
+}
+
+.senro-skill-item__icon--text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fill);
+  color: var(--secondary-text);
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  font-weight: 600;
+}
+
+.senro-skill-item__label {
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: var(--lh-20);
+  color: var(--secondary-text);
+  white-space: nowrap;
+  text-align: center;
+}

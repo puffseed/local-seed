@@ -1,0 +1,33 @@
+.senro-form {
+  &__fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  &--inline {
+    .senro-form__fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--size-8, 8px) var(--size-16, 16px);
+    }
+
+    :deep(.senro-form-item) {
+      margin-bottom: 0;
+      margin-right: 0;
+    }
+  }
+
+  &--disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+
+    /* 悬停标签 / 控件文案时仍显示禁用光标 */
+    :deep(.senro-form-item),
+    :deep(.senro-form-item *) {
+      cursor: not-allowed;
+    }
+  }
+}

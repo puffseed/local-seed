@@ -1,0 +1,201 @@
+
+.senro-tooltip__wrapper {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.senro-tooltip__popup {
+  /* puffseed：宽度随文案自适应收缩，长文案仍受 content 的 maxWidth 约束换行 */
+  width: max-content;
+  max-width: 100vw;
+  white-space: normal;
+  border-radius: var(--radius-md);
+  box-shadow: 0 var(--size-6) var(--size-16) rgba(0, 0, 0, 0.28);
+  animation: senro-tooltip-fade 0.16s ease-out;
+  /* 定位（fixed / top / left / transform）由 JS 计算后以内联样式写入 */
+}
+
+/* 不可交互模式：气泡不拦截指针，鼠标事件穿透（避免遮挡下方点击） */
+.senro-tooltip__popup--non-interactive {
+  pointer-events: none;
+}
+
+.senro-tooltip__content {
+  display: block;
+  padding: var(--size-10) var(--size-14);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 标题行：加粗大字 + 正文两段式气泡（title 缺省时不渲染） */
+.senro-tooltip__title {
+  display: block;
+  margin-bottom: var(--size-4);
+  font-size: var(--fs-14);
+  font-weight: 700;
+  line-height: var(--lh-22);
+}
+
+.senro-tooltip__body {
+  display: block;
+}
+
+/* 风格：暗色采用近实色深墨底（Token 化，随外观联动），避免半透明导致下层文字透出与气泡文案叠读；
+   选中态为「反转高亮」：高亮底由气泡文字色（--surface）加浓推导、文字翻转为气泡底色（--title），
+   经组件 Token 接入外观业务——浅 / 深外观及特色主题切换时随语义色自动联动 */
+.senro-tooltip__popup--dark {
+  --senro-tooltip-selection-bg: color-mix(in srgb, var(--surface) 65%, transparent);
+  --senro-tooltip-selection-color: var(--title);
+  --senro-tooltip-arrow: var(--title);
+
+  background: var(--title);
+
+  .senro-tooltip__content {
+    color: var(--surface);
+  }
+
+  /* 选中态：全局 ::selection 文字色与暗底同色会让选中文字隐形；
+     ::selection 不随父子元素继承，且 ::selection 本身不能带 data 属性，
+     必须逐个挂到具体类选择器上（伪元素结尾的后代选择器经 Vue scoped 编译会失效） */
+  .senro-tooltip__content::selection,
+  .senro-tooltip__title::selection,
+  .senro-tooltip__body::selection {
+    background: var(--senro-tooltip-selection-bg);
+    color: var(--senro-tooltip-selection-color);
+  }
+}
+
+.senro-tooltip__popup--light {
+  --senro-tooltip-arrow: var(--surface-raised);
+
+  background: var(--surface-raised);
+  border: var(--border-1) solid var(--border);
+
+  .senro-tooltip__content {
+    color: var(--title);
+  }
+}
+
+.senro-tooltip__arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+/* ===== 箭头：12 向（浮层定位由 JS 写入；箭头重叠 1px 消除亚像素亮缝） ===== */
+
+/* 上族：箭头朝下 */
+.senro-tooltip__popup--top,
+.senro-tooltip__popup--top-left,
+.senro-tooltip__popup--top-right {
+  .senro-tooltip__arrow {
+    bottom: -5px;
+    border-width: var(--size-6) var(--size-6) 0 var(--size-6);
+    border-color: var(--senro-tooltip-arrow, var(--title)) transparent transparent transparent;
+  }
+}
+
+.senro-tooltip__popup--top .senro-tooltip__arrow {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.senro-tooltip__popup--top-left .senro-tooltip__arrow {
+  left: var(--size-14);
+}
+
+.senro-tooltip__popup--top-right .senro-tooltip__arrow {
+  right: var(--size-14);
+}
+
+/* 下族：箭头朝上 */
+.senro-tooltip__popup--bottom,
+.senro-tooltip__popup--bottom-left,
+.senro-tooltip__popup--bottom-right {
+  .senro-tooltip__arrow {
+    top: -5px;
+    border-width: 0 var(--size-6) var(--size-6) var(--size-6);
+    border-color: transparent transparent var(--senro-tooltip-arrow, var(--title)) transparent;
+  }
+}
+
+.senro-tooltip__popup--bottom .senro-tooltip__arrow {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.senro-tooltip__popup--bottom-left .senro-tooltip__arrow {
+  left: var(--size-14);
+}
+
+.senro-tooltip__popup--bottom-right .senro-tooltip__arrow {
+  right: var(--size-14);
+}
+
+/* 左族：箭头朝右 */
+.senro-tooltip__popup--left,
+.senro-tooltip__popup--left-top,
+.senro-tooltip__popup--left-bottom {
+  .senro-tooltip__arrow {
+    right: -5px;
+    border-width: var(--size-6) 0 var(--size-6) var(--size-6);
+    border-color: transparent transparent transparent var(--senro-tooltip-arrow, var(--title));
+  }
+}
+
+.senro-tooltip__popup--left .senro-tooltip__arrow {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.senro-tooltip__popup--left-top .senro-tooltip__arrow {
+  bottom: var(--size-14);
+}
+
+.senro-tooltip__popup--left-bottom .senro-tooltip__arrow {
+  top: var(--size-14);
+}
+
+/* 右族：箭头朝左 */
+.senro-tooltip__popup--right,
+.senro-tooltip__popup--right-top,
+.senro-tooltip__popup--right-bottom {
+  .senro-tooltip__arrow {
+    left: -5px;
+    border-width: var(--size-6) var(--size-6) var(--size-6) 0;
+    border-color: transparent var(--senro-tooltip-arrow, var(--title)) transparent transparent;
+  }
+}
+
+.senro-tooltip__popup--right .senro-tooltip__arrow {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.senro-tooltip__popup--right-top .senro-tooltip__arrow {
+  bottom: var(--size-14);
+}
+
+.senro-tooltip__popup--right-bottom .senro-tooltip__arrow {
+  top: var(--size-14);
+}
+
+@keyframes senro-tooltip-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-tooltip__popup {
+    animation: none;
+  }
+}

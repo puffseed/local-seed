@@ -1,0 +1,97 @@
+/* exquisite 专用类名，避免与入口 default 的 .switch 在子根节点上撞车（Vue scoped 父样式会落到子根） */
+.senro-switch-exq {
+  --switch-width: 46px;
+  --switch-height: var(--size-20);
+  --switch-offset: calc((var(--switch-height) - var(--circle-diameter)) / 2);
+  --switch-transition: all 0.2s cubic-bezier(0.27, 0.2, 0.25, 1.51);
+  --circle-diameter: 16px;
+  --circle-bg: var(--surface, #fff);
+  --circle-shadow: 1px 1px 2px rgba(146, 146, 146, 0.45);
+  --circle-checked-shadow: -1px 1px 2px rgba(163, 163, 163, 0.45);
+  --circle-transition: var(--switch-transition);
+  --switch-exq-on: var(--success, #34c759);
+  --switch-exq-on-hover: var(--success-hover, #30d158);
+  --switch-exq-off: var(--info-border, #e5e5ea);
+  --switch-exq-off-hover: color-mix(in srgb, var(--secondary-text, #6e6e73) 12%, var(--info-border, #e5e5ea));
+
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.senro-switch-exq--small {
+  --switch-width: 37px;
+  --switch-height: var(--size-16);
+  --circle-diameter: 12px;
+}
+
+.senro-switch-exq__input {
+  display: none;
+}
+
+.senro-switch-exq__dot {
+  flex-shrink: 0;
+  width: var(--size-6);
+  height: var(--size-6);
+  margin-right: var(--size-12);
+  border-radius: 50%;
+  background: var(--secondary-text, #6e6e73);
+  transition: var(--switch-transition);
+}
+
+.senro-switch-exq__input:checked ~ .senro-switch-exq__dot {
+  background: var(--switch-exq-on);
+}
+
+.senro-switch-exq__slider {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  border: none;
+  background: var(--switch-exq-off);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  position: relative;
+  transition: var(--switch-transition);
+  cursor: pointer;
+}
+
+.senro-switch-exq__circle {
+  width: var(--circle-diameter);
+  height: var(--circle-diameter);
+  background: var(--circle-bg);
+  border-radius: 50%;
+  box-shadow: var(--circle-shadow);
+  transition: var(--circle-transition);
+  z-index: 1;
+  position: absolute;
+  left: var(--switch-offset);
+}
+
+.senro-switch-exq__input:checked ~ .senro-switch-exq__slider {
+  background-color: var(--switch-exq-on);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--switch-exq-on) 35%, transparent);
+}
+
+.senro-switch-exq__input:checked ~ .senro-switch-exq__slider .senro-switch-exq__circle {
+  left: calc(100% - var(--circle-diameter) - var(--switch-offset));
+  box-shadow: var(--circle-checked-shadow);
+}
+
+.senro-switch-exq:hover .senro-switch-exq__input:not(:checked):not(:disabled) ~ .senro-switch-exq__slider {
+  background: var(--switch-exq-off-hover);
+}
+
+.senro-switch-exq:hover .senro-switch-exq__input:checked:not(:disabled) ~ .senro-switch-exq__slider {
+  background-color: var(--switch-exq-on-hover);
+}
+
+.senro-switch-exq--disabled {
+  opacity: 0.6;
+}
+
+.senro-switch-exq--disabled .senro-switch-exq__slider {
+  cursor: not-allowed;
+}

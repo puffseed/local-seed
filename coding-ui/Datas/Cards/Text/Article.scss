@@ -1,0 +1,70 @@
+.senro-cards-text-article {
+  position: relative;
+  padding: var(--size-16);
+  border: var(--solid);
+  border-radius: var(--radius-lg);
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+
+  > * + * {
+    margin-top: var(--size-12);
+  }
+
+  &__title {
+    margin: 0;
+    padding: 0;
+    font-size: var(--fs-16, 16px);
+    font-weight: 700;
+    color: var(--title);
+    line-height: var(--lh-24, 24px);
+    transition: color var(--dur-fast) ease;
+  }
+
+  &__content {
+    margin: 0;
+    color: var(--secondary-text);
+    font-size: var(--fs-12);
+    line-height: var(--lh-20);
+  }
+
+  &__date {
+    color: var(--muted, #6e6b80);
+    font-size: var(--fs-12);
+  }
+
+  &:hover &__title {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  &:hover &__arrow {
+    background: var(--title);
+  }
+
+  &:hover &__arrow svg {
+    transform: translateX(3px);
+  }
+}
+
+.senro-cards-text-article__arrow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-6, 0.4rem);
+  border: none;
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  background: var(--primary);
+  color: var(--white, #fff);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+
+  svg {
+    display: block;
+    transition: transform var(--dur-fast) ease;
+  }
+}

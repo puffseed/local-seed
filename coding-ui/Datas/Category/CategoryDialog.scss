@@ -1,0 +1,88 @@
+.senro-category-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-12);
+}
+
+.senro-category-dialog__hint {
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+}
+
+.senro-category-dialog__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-8);
+  max-height: 44vh;
+  overflow-y: auto;
+  padding: var(--size-6) 0;
+
+  /* DragSort 开启 indicator 后为真实 flex 盒，行间距落在其内部 */
+  :deep(.senro-drag-sort--box) {
+    gap: var(--size-8);
+  }
+}
+
+.senro-category-dialog__row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  padding: var(--size-8) var(--size-10);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+
+  &--dragging {
+    opacity: 0.5;
+  }
+
+  &--drop {
+    border-color: var(--primary-border);
+  }
+}
+
+.senro-category-dialog__drag {
+  color: var(--secondary-text);
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.senro-category-dialog__key {
+  width: 150px;
+  flex-shrink: 0;
+}
+
+.senro-category-dialog__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.senro-category-dialog__add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--size-8);
+  align-items: center;
+}
+
+.senro-category-dialog__strong {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .senro-category-dialog__row {
+    flex-wrap: wrap;
+
+    .senro-category-dialog__key,
+    .senro-category-dialog__name {
+      width: 100%;
+      flex: 1;
+    }
+  }
+
+  .senro-category-dialog__add {
+    grid-template-columns: 1fr;
+  }
+}

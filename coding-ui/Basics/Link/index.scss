@@ -1,0 +1,84 @@
+.senro-link {
+  --senro-link-color: var(--title);
+  --senro-link-underline: var(--title);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4, 4px);
+  color: var(--senro-link-color);
+  line-height: var(--lh-22, 1.5);
+  font-size: var(--fs-14, 14px);
+  text-decoration: none;
+  position: relative;
+  cursor: pointer;
+  transition: color var(--dur-fast, 0.2s) var(--ease-apple, ease);
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs, 4px);
+  }
+
+  &--primary {
+    --senro-link-color: var(--primary);
+    --senro-link-underline: var(--primary);
+  }
+  &--success {
+    --senro-link-color: var(--success);
+    --senro-link-underline: var(--success);
+  }
+  &--warning {
+    --senro-link-color: var(--warning);
+    --senro-link-underline: var(--warning);
+  }
+  &--danger {
+    --senro-link-color: var(--error);
+    --senro-link-underline: var(--error);
+  }
+  &--info {
+    --senro-link-color: var(--info);
+    --senro-link-underline: var(--info);
+  }
+
+  &--underline::before {
+    content: '';
+    width: 0;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--senro-link-underline);
+    position: absolute;
+    bottom: -0.25rem;
+    left: 0;
+    transition: width 0.4s var(--ease-apple, ease);
+  }
+
+  &--underline:hover:not(.senro-link--disabled)::before,
+  &--underline:focus-visible:not(.senro-link--disabled)::before {
+    width: 100%;
+  }
+
+  /* 保留指针事件，悬停露出 not-allowed；点击由 onClick 拦截 */
+  &--disabled {
+    color: var(--disabled-text);
+    cursor: not-allowed;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1em;
+    line-height: 1;
+  }
+
+  &__text {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-link--underline::before {
+    transition: none;
+  }
+}

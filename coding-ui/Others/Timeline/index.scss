@@ -1,0 +1,183 @@
+.senro-timeline {
+  --senro-tl-node: 24px;
+  --senro-tl-gap: var(--size-32, 32px);
+  background: var(--surface, #fff);
+  border-radius: var(--radius-md, 12px);
+  padding: var(--size-24, 24px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--title) 5%, transparent);
+  width: 100%;
+
+  &__item {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    position: relative;
+    margin-bottom: var(--senro-tl-gap);
+
+    &:last-child {
+      margin-bottom: 0;
+
+      .senro-timeline__line {
+        display: none;
+      }
+    }
+  }
+
+  /* 时间置顶：节点与「标题 | 状态」行垂直居中，而非整块（含置顶时间）居中 */
+  &--ts-top &__item {
+    align-items: flex-start;
+  }
+
+  &__head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+
+  &--ts-top &__head {
+    /* 跳过置顶时间行高，使节点对齐下方标题行 */
+    margin-top: calc(var(--lh-20, 20px) + 4px);
+    align-self: flex-start;
+    justify-content: flex-start;
+  }
+
+  &__node {
+    width: var(--senro-tl-node);
+    height: var(--senro-tl-node);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    font-size: var(--fs-12, 12px);
+    font-weight: 600;
+    box-sizing: border-box;
+  }
+
+  &__check {
+    width: 0.85em;
+    height: 0.85em;
+  }
+
+  &__line {
+    position: absolute;
+    top: calc(50% + var(--senro-tl-node) / 2 + 2px);
+    bottom: calc(-1 * var(--senro-tl-gap));
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--border, #e2e8f0);
+    z-index: 1;
+  }
+
+  &--ts-top &__line {
+    top: calc(var(--senro-tl-node) + 2px);
+    bottom: calc(-1 * var(--senro-tl-gap) - var(--lh-20, 20px) - 4px);
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    margin-left: var(--size-12, 12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  /* 与竖式 Steps 一致：标题/时间在左，状态徽标在右 */
+  &__row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-8, 8px) var(--size-12, 12px);
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--size-8, 8px);
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: var(--fs-14, 14px);
+    line-height: var(--lh-22, 22px);
+  }
+
+  &__status {
+    flex-shrink: 0;
+    font-size: 12px;
+    line-height: 18px;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-muted, #f1f5f9);
+    color: var(--muted);
+  }
+
+  &__content {
+    font-size: var(--fs-12, 12px);
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  &__time {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: var(--lh-20, 20px);
+  }
+
+  &__time--top {
+    margin: 0;
+  }
+
+  .is-completed &__node {
+    background: var(--senro-tl-color, var(--success, #00cd00));
+    color: #fff;
+    border: none;
+  }
+
+  .is-active &__node {
+    border: 2px solid var(--senro-tl-color, var(--primary));
+    color: var(--senro-tl-color, var(--primary));
+    background: var(--surface);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+
+  .is-pending &__node {
+    border: none;
+    background: var(--muted, #535353);
+    color: #fff;
+    transform: scale(0.85);
+  }
+
+  .is-completed &__title,
+  .is-active &__title {
+    color: var(--title);
+  }
+
+  .is-completed &__status {
+    background: color-mix(in srgb, var(--success) 18%, transparent);
+    color: var(--success);
+  }
+
+  .is-active &__status {
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--primary);
+  }
+
+  .is-completed &__line {
+    background: var(--success, #00cd00);
+  }
+}

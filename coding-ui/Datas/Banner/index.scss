@@ -1,0 +1,237 @@
+.senro-banner {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* 轮播：外溢显示翻页箭头，裁切交给 viewport */
+.senro-banner--carousel {
+  overflow: visible;
+}
+
+.senro-banner__stage {
+  position: relative;
+  width: 100%;
+}
+
+.senro-banner__viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.senro-banner__slide {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--size-16);
+  width: 100%;
+  padding: var(--size-16) var(--size-20);
+}
+
+/* 轮播：叠层淡入淡出 */
+.senro-banner--carousel .senro-banner__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base, 250ms) var(--ease-apple, ease);
+}
+
+.senro-banner--carousel .senro-banner__slide.is-active {
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.senro-banner--icon-left {
+  flex-direction: row;
+}
+
+.senro-banner--icon-right {
+  flex-direction: row;
+}
+
+.senro-banner__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--size-8);
+  min-width: 0;
+}
+
+.senro-banner__title {
+  margin: 0;
+  color: var(--title);
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: var(--lh-24);
+}
+
+.senro-banner__desc {
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: var(--fs-14);
+  font-weight: 400;
+  line-height: var(--lh-22);
+}
+
+.senro-banner__action {
+  margin-top: var(--size-4);
+}
+
+.senro-banner__media {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-64, 64px);
+  height: var(--size-64, 64px);
+  color: var(--primary);
+}
+
+.senro-banner__icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.senro-banner__icon--font {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.senro-banner__icon--slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+
+  :deep(svg) {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.senro-banner--icon-left .senro-banner__media {
+  order: 0;
+}
+
+.senro-banner--icon-left .senro-banner__body {
+  order: 1;
+}
+
+.senro-banner--icon-right .senro-banner__body {
+  order: 0;
+}
+
+.senro-banner--icon-right .senro-banner__media {
+  order: 1;
+  margin-left: auto;
+}
+
+/* 上一页 / 下一页：默认隐藏，悬停或聚焦时显示 */
+.senro-banner__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-24, 24px);
+  height: var(--size-24, 24px);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--title);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--title) 12%, transparent);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast, 0.15s) var(--ease-apple, ease),
+    background-color var(--dur-fast, 0.15s) var(--ease-apple, ease),
+    color var(--dur-fast, 0.15s) var(--ease-apple, ease);
+
+  &:hover {
+    background: var(--surface);
+    color: var(--primary);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.senro-banner__arrow--prev {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.senro-banner__arrow--next {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.senro-banner.is-hover .senro-banner__arrow,
+.senro-banner:focus-within .senro-banner__arrow {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 指示点 */
+.senro-banner__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-6);
+  padding: 0 var(--size-16) var(--size-12);
+}
+
+.senro-banner__dot {
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--separator);
+  cursor: pointer;
+  transition:
+    width var(--dur-fast, 0.15s) var(--ease-apple, ease),
+    background-color var(--dur-fast, 0.15s) var(--ease-apple, ease),
+    border-radius var(--dur-fast, 0.15s) var(--ease-apple, ease);
+
+  &.is-active {
+    width: 16px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-banner--carousel .senro-banner__slide {
+    transition: none;
+  }
+}

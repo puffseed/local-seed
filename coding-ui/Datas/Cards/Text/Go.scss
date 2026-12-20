@@ -1,0 +1,84 @@
+.senro-cards-text-go {
+  position: relative;
+  display: block;
+  max-width: 300px;
+  padding: var(--size-24) var(--size-16);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  overflow: hidden;
+  z-index: 0;
+  background: var(--surface);
+  border: var(--border-1) solid var(--border);
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -16px;
+    right: -16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    transform: scale(1);
+    transform-origin: 50% 50%;
+    transition: transform 0.35s ease-out;
+  }
+
+  &:hover::before {
+    transform: scale(28);
+  }
+
+  &__title {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 var(--size-8);
+    color: var(--title);
+    font-size: var(--fs-16, 16px);
+    font-weight: 700;
+    line-height: var(--lh-24, 24px);
+    transition: color 0.5s ease-out;
+  }
+
+  &__content {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--secondary-text);
+    font-size: var(--fs-12, 12px);
+    line-height: var(--lh-20, 20px);
+    transition: color 0.5s ease-out;
+  }
+
+  &:hover &__title {
+    color: var(--white, #fff);
+  }
+
+  &:hover &__content {
+    color: color-mix(in srgb, var(--white, #fff) 80%, transparent);
+  }
+
+  &__corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2em;
+    height: 2em;
+    overflow: hidden;
+    background: var(--primary);
+    border-radius: 0 var(--radius-sm) 0 32px;
+  }
+
+  &__arrow {
+    margin-top: -4px;
+    margin-right: -4px;
+    color: var(--white, #fff);
+    font-family: courier, monospace;
+    line-height: 1;
+  }
+}

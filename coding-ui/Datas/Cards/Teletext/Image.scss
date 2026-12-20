@@ -1,0 +1,87 @@
+/* image 竖版图片卡：上图区 + 单行标题 + 三行摘要；悬停整体上浮 */
+.senro-cards-teletext-image {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 230px;
+  height: 280px;
+  max-height: 330px;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  box-shadow:
+    0 10px 12px rgba(0, 0, 0, 0.08),
+    -4px -4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.3s;
+
+  &:hover {
+    transform: translateY(-10px);
+    box-shadow:
+      0 20px 20px rgba(0, 0, 0, 0.1),
+      -4px -4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  /* 悬停：标题主题色 + 下划线 */
+  &:hover &__title {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  &__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 64%;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    /* 图区占位底：语义主文本色淡染（随外观换肤） */
+    background-color: color-mix(in srgb, var(--title) 18%, transparent);
+    color: var(--primary);
+    font-size: 40px;
+  }
+
+  &__icon {
+    width: 1em;
+    height: 1em;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    color: var(--main-text);
+    font-size: var(--fs-16);
+    font-weight: 600;
+    cursor: default;
+  }
+
+  &__desc {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    color: var(--secondary-text);
+    font-size: var(--fs-14);
+    cursor: default;
+  }
+}

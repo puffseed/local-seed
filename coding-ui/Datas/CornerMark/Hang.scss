@@ -1,0 +1,67 @@
+.senro-corner-mark {
+  --mark-color: var(--error);
+  --mark-fold: color-mix(in srgb, var(--mark-color) 58%, #000);
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  &--top-left {
+    top: 0;
+    right: auto;
+    left: 0;
+  }
+
+  &--top-center {
+    top: 0;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+.senro-corner-mark--hang {
+  top: 0;
+  overflow: visible;
+}
+
+.senro-corner-mark__hang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: var(--size-6) var(--size-14) var(--size-8);
+  background: var(--mark-color);
+  color: #fff;
+  font-size: var(--fs-10);
+  font-weight: 800;
+  line-height: var(--lh-18);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+  }
+
+  &::before {
+    left: -8px;
+    border-width: 0 8px 8px 0;
+    border-color: transparent var(--mark-fold) transparent transparent;
+  }
+
+  &::after {
+    right: -8px;
+    border-width: 0 0 8px 8px;
+    border-color: transparent transparent transparent var(--mark-fold);
+  }
+}

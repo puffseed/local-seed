@@ -1,0 +1,90 @@
+
+.senro-action-bar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--size-24);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-16);
+  width: min(720px, calc(100vw - var(--size-32)));
+  padding: var(--size-12) var(--size-20);
+  border: var(--border-1) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transform: translateX(-50%);
+  animation: senro-action-bar-in var(--dur-base) var(--ease-apple) both;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: var(--size-12);
+    min-width: 0;
+
+    /* 全选文案 14px（small 尺寸方框保持，仅抬升标签字号） */
+    :deep(.senro-checkbox) {
+      font-size: var(--fs-14);
+      line-height: var(--lh-22);
+    }
+  }
+
+  &__title {
+    color: var(--title);
+    font-size: var(--fs-12);
+    line-height: var(--lh-20);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: var(--size-8);
+    flex-shrink: 0;
+  }
+
+  &__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-8);
+  }
+
+  /* 自定义操作区与取消/确认之间的竖线（无 #actions 时不渲染） */
+  &__divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: var(--size-20);
+    margin: 0 var(--size-4);
+    background: var(--border);
+  }
+}
+
+@keyframes senro-action-bar-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .senro-action-bar {
+    bottom: var(--size-16);
+    width: calc(100vw - var(--size-24));
+    padding: var(--size-10) var(--size-12);
+    gap: var(--size-8);
+
+    &__divider {
+      margin: 0 var(--size-2);
+    }
+  }
+}

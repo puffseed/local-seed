@@ -1,0 +1,57 @@
+
+.senro-refresh-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--size-30);
+  height: var(--size-30);
+  padding: 0;
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--main-text);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+
+  :deep(.senro-tooltip__wrapper) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.senro-refresh-icon__svg {
+  display: block;
+  flex-shrink: 0;
+  width: var(--size-16);
+  height: var(--size-16);
+}
+
+.senro-refresh-icon--small {
+  width: var(--size-24);
+  height: var(--size-24);
+
+  .senro-refresh-icon__svg {
+    width: var(--size-14);
+    height: var(--size-14);
+  }
+}

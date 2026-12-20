@@ -1,0 +1,98 @@
+
+.senro-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  width: 100%;
+  min-width: 0;
+}
+
+.senro-slider__label {
+  flex-shrink: 0;
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  white-space: nowrap;
+}
+
+.senro-slider__value {
+  flex-shrink: 0;
+  min-width: var(--size-40);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 轨道（Apple 风格：进度填充 + 圆形拇指） ===== */
+.senro-slider__range {
+  flex: 1;
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  height: var(--size-6);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--primary) 0%,
+    var(--primary) var(--fill-pct, 50%),
+    var(--fill) var(--fill-pct, 50%),
+    var(--fill) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.senro-slider__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--size-16);
+  height: var(--size-16);
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.senro-slider__range:hover::-webkit-slider-thumb,
+.senro-slider__range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+.senro-slider__range::-moz-range-thumb {
+  width: var(--size-16);
+  height: var(--size-16);
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.senro-slider__range::-moz-range-track {
+  height: var(--size-6);
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+
+.senro-slider__range:focus-visible {
+  box-shadow: 0 0 0 3px var(--primary-bg);
+}
+
+.senro-slider--disabled {
+  opacity: 0.55;
+}
+
+.senro-slider--disabled .senro-slider__range {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-slider__range::-webkit-slider-thumb {
+    transition: none;
+  }
+}

@@ -1,0 +1,22 @@
+
+/* puffseed：列数经 CSS 变量下放，断点仅切换变量引用，四档递进无回退缝隙 */
+.senro-grid {
+  display: grid;
+  gap: var(--senro-grid-gap);
+  grid-template-columns: repeat(var(--senro-grid-mobile), minmax(0, 1fr));
+
+  /* 平板端 */
+  @media (min-width: 641px) {
+    grid-template-columns: repeat(var(--senro-grid-tablet), minmax(0, 1fr));
+  }
+
+  /* 网页端 */
+  @media (min-width: 1025px) {
+    grid-template-columns: repeat(var(--senro-grid-desktop), minmax(0, 1fr));
+  }
+
+  /* 大屏 */
+  @media (min-width: 1441px) {
+    grid-template-columns: repeat(var(--senro-grid-wide), minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,147 @@
+
+/* 四类语义 → Token 色系：底色 / 描边色 / 图标色由类型类承载 */
+.senro-message-alert {
+  --senro-msg-bg: var(--info-bg);
+  --senro-msg-border: var(--info-border);
+  --senro-msg-color: var(--info-active);
+  /* 图标走语义主色亮档（对应参考 text-*-600） */
+  --senro-msg-icon: var(--info);
+
+  display: flex;
+  align-items: center;
+  padding: var(--size-8) var(--size-12);
+  border-left: var(--size-4) solid var(--senro-msg-border);
+  border-radius: var(--radius-sm);
+  background: var(--senro-msg-bg);
+  color: var(--senro-msg-color);
+  transition:
+    background var(--dur-base) var(--ease-apple),
+    transform var(--dur-base) var(--ease-apple),
+    box-shadow var(--dur-base) var(--ease-apple);
+
+  &:hover {
+    /* 悬浮：底色向语义色加深一档（对应参考 bg-*-200）+ 轻微放大 */
+    background: color-mix(in srgb, var(--senro-msg-bg) 86%, var(--senro-msg-color));
+    transform: scale(1.02);
+  }
+
+  &.senro-message-alert--primary {
+    --senro-msg-bg: var(--primary-bg);
+    --senro-msg-border: var(--primary-border);
+    --senro-msg-color: var(--primary-active);
+    --senro-msg-icon: var(--primary);
+  }
+
+  &.senro-message-alert--success {
+    --senro-msg-bg: var(--success-bg);
+    --senro-msg-border: var(--success-border);
+    --senro-msg-color: var(--success-active);
+    --senro-msg-icon: var(--success);
+  }
+
+  &.senro-message-alert--warning {
+    --senro-msg-bg: var(--warning-bg);
+    --senro-msg-border: var(--warning-border);
+    --senro-msg-color: var(--warning-active);
+    --senro-msg-icon: var(--warning);
+  }
+
+  &.senro-message-alert--error {
+    --senro-msg-bg: var(--error-bg);
+    --senro-msg-border: var(--error-border);
+    --senro-msg-color: var(--error-active);
+    --senro-msg-icon: var(--error);
+  }
+}
+
+.senro-message-alert__icon {
+  flex-shrink: 0;
+  width: var(--size-20);
+  height: var(--size-20);
+  margin-right: var(--size-8);
+  color: var(--senro-msg-icon);
+}
+
+.senro-message-alert__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  /* 字号统一 12px（可经 --fs-message 注入覆盖） */
+  font-size: var(--fs-message, var(--fs-12));
+  line-height: var(--lh-18);
+  word-break: break-word;
+}
+
+/* 关闭区域：文字按钮 / X 图标两态，均随语义色 */
+.senro-message-alert__close {
+  flex-shrink: 0;
+  margin-left: var(--size-8);
+  display: flex;
+  align-items: center;
+}
+
+.senro-message-alert__close-text {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--senro-msg-icon);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: var(--lh-20);
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-apple);
+
+  &:hover {
+    opacity: 0.72;
+  }
+}
+
+.senro-message-alert__close-icon {
+  cursor: pointer;
+  color: var(--senro-msg-icon);
+  transition: opacity var(--dur-fast) var(--ease-apple);
+
+  &:hover {
+    opacity: 0.72;
+  }
+}
+
+/* 关闭淡出过渡 */
+.senro-message-alert-fade-leave-active {
+  transition: opacity var(--dur-fast) var(--ease-apple);
+}
+
+.senro-message-alert-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-message-alert {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+/* 深色外观：激活档在深底上对比不足，回退语义主色亮档 */
+:global([data-theme='dark']) .senro-message-alert {
+  --senro-msg-color: var(--info);
+
+  &.senro-message-alert--primary {
+    --senro-msg-color: var(--primary);
+  }
+
+  &.senro-message-alert--success {
+    --senro-msg-color: var(--success);
+  }
+
+  &.senro-message-alert--warning {
+    --senro-msg-color: var(--warning);
+  }
+
+  &.senro-message-alert--error {
+    --senro-msg-color: var(--error);
+  }
+}

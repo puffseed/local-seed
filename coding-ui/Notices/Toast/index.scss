@@ -1,0 +1,157 @@
+.senro-feedback-toast-root {
+  position: fixed;
+  /* 高于登录弹窗遮罩（3000）与二次确认弹窗（3100）：
+     登录 / 保存等操作在弹窗打开期间触发的反馈提示不能被遮罩压暗遮挡 */
+  z-index: 3600;
+  display: flex;
+  pointer-events: none;
+}
+
+.senro-feedback-toast-root--top {
+  top: var(--size-24);
+  left: 0;
+  right: 0;
+  justify-content: center;
+}
+
+.senro-feedback-toast-root--bottom {
+  bottom: var(--size-24);
+  left: 0;
+  right: 0;
+  justify-content: center;
+}
+
+.senro-feedback-toast-root--top-left {
+  top: var(--size-24);
+  left: var(--size-24);
+  justify-content: flex-start;
+}
+
+.senro-feedback-toast-root--top-right {
+  top: var(--size-24);
+  right: var(--size-24);
+  justify-content: flex-end;
+}
+
+.senro-feedback-toast-root--bottom-left {
+  bottom: var(--size-24);
+  left: var(--size-24);
+  justify-content: flex-start;
+}
+
+.senro-feedback-toast-root--bottom-right {
+  bottom: var(--size-24);
+  right: var(--size-24);
+  justify-content: flex-end;
+}
+
+.senro-feedback-toast-root--center {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 深色毛玻璃胶囊：浅色 / 深色外观下都能保持对比 */
+.senro-feedback-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-8);
+  max-width: min(420px, calc(100vw - var(--size-48)));
+  padding: var(--size-8) var(--size-16);
+  border-radius: var(--radius-pill);
+  background: rgba(28, 28, 30, 0.88);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--shadow-lg);
+  color: #fff;
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+}
+
+.senro-feedback-toast__icon {
+  flex-shrink: 0;
+  /* puffseed：成功反馈图标走主题功能色 Token（--success），随外观体系统一维护 */
+  color: var(--success, #30d158);
+}
+
+.senro-feedback-toast__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== 出场动画：随位置方向入场 ===== */
+.senro-feedback-toast-top-enter-active,
+.senro-feedback-toast-top-leave-active,
+.senro-feedback-toast-bottom-enter-active,
+.senro-feedback-toast-bottom-leave-active,
+.senro-feedback-toast-top-left-enter-active,
+.senro-feedback-toast-top-left-leave-active,
+.senro-feedback-toast-top-right-enter-active,
+.senro-feedback-toast-top-right-leave-active,
+.senro-feedback-toast-bottom-left-enter-active,
+.senro-feedback-toast-bottom-left-leave-active,
+.senro-feedback-toast-bottom-right-enter-active,
+.senro-feedback-toast-bottom-right-leave-active,
+.senro-feedback-toast-center-enter-active,
+.senro-feedback-toast-center-leave-active {
+  transition:
+    opacity var(--dur-base) var(--ease-apple),
+    transform var(--dur-base) var(--ease-apple);
+}
+
+.senro-feedback-toast-top-enter-from,
+.senro-feedback-toast-top-leave-to,
+.senro-feedback-toast-top-left-enter-from,
+.senro-feedback-toast-top-left-leave-to,
+.senro-feedback-toast-top-right-enter-from,
+.senro-feedback-toast-top-right-leave-to {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.96);
+}
+
+.senro-feedback-toast-bottom-enter-from,
+.senro-feedback-toast-bottom-leave-to,
+.senro-feedback-toast-bottom-left-enter-from,
+.senro-feedback-toast-bottom-left-leave-to,
+.senro-feedback-toast-bottom-right-enter-from,
+.senro-feedback-toast-bottom-right-leave-to {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+}
+
+.senro-feedback-toast-center-enter-from,
+.senro-feedback-toast-center-leave-to {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+/* 深色外观：反转为浅色胶囊 */
+:global([data-theme='dark']) .senro-feedback-toast {
+  background: rgba(245, 245, 247, 0.92);
+  color: #1d1d1f;
+}
+
+@media (max-width: 640px) {
+  .senro-feedback-toast-root--top-left,
+  .senro-feedback-toast-root--bottom-left {
+    left: var(--size-12);
+  }
+
+  .senro-feedback-toast-root--top-right,
+  .senro-feedback-toast-root--bottom-right {
+    right: var(--size-12);
+  }
+
+  .senro-feedback-toast-root--top,
+  .senro-feedback-toast-root--top-left,
+  .senro-feedback-toast-root--top-right {
+    top: var(--size-16);
+  }
+
+  .senro-feedback-toast-root--bottom,
+  .senro-feedback-toast-root--bottom-left,
+  .senro-feedback-toast-root--bottom-right {
+    bottom: var(--size-16);
+  }
+}

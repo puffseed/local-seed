@@ -1,0 +1,164 @@
+
+/* 底座：银灰金属面板 + 立体投影（参考 Mac 实体键盘；灰阶为键盘本体艺术色常量，
+   如真实硬件银灰机身，深浅色外观下均成立；主题色仅用于 pressedCodes 联动高亮） */
+.senro-keyboard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: min(600px, 100%);
+  padding: 16px;
+  padding-bottom: 19px;
+  border-radius: 16px;
+  background-color: #d3d3d3;
+  background-image: linear-gradient(to bottom, #d3d3d3, #c5c5c5);
+  box-shadow:
+    rgba(0, 0, 0, 0.4) 0 2px 4px,
+    rgba(0, 0, 0, 0.3) 0 7px 13px -3px,
+    rgba(0, 0, 0, 0.2) 0 -3px 0 inset;
+  user-select: none;
+}
+
+.senro-keyboard__row {
+  display: flex;
+  gap: 3px;
+}
+
+/* 键帽：浅面 + 细描边 + 层叠投影（含底部内阴影模拟键帽厚度），
+   悬浮上浮加重投影 / 按下下沉收拢投影的实体手感 */
+.senro-keyboard__key {
+  flex: 1;
+  min-width: 35px;
+  padding: 8px 5px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  background-color: #f0f0f0;
+  box-shadow:
+    rgba(0, 0, 0, 0.4) 0 2px 4px,
+    rgba(0, 0, 0, 0.3) 0 7px 13px -3px,
+    rgba(0, 0, 0, 0.2) 0 -1px 0 inset;
+  color: #333;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  /* 覆盖全局 word-break: break-all，键文保持单行 */
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    background-color 0.2s,
+    transform 0.1s;
+
+  &:hover {
+    background-color: #e0e0e0;
+    transform: translateY(-2px);
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0 2px 5px,
+      rgba(0, 0, 0, 0.3) 0 7px 16px -3px,
+      rgba(0, 0, 0, 0.2) 0 -1px 0 inset;
+  }
+
+  &:active {
+    transform: translateY(1px);
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0 2px 3px,
+      rgba(0, 0, 0, 0.3) 0 5px 10px -3px,
+      rgba(0, 0, 0, 0.2) 0 -1px 0 inset;
+  }
+}
+
+/* 外部联动按压高亮：主题色底 + 下沉 + 内描边（打字练习等业务实时标记触发键位） */
+.senro-keyboard__key--pressed,
+.senro-keyboard__key--pressed:hover {
+  background-color: var(--primary-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow:
+    rgba(0, 0, 0, 0.3) 0 1px 2px,
+    var(--primary) 0 0 0 1px inset;
+  transform: translateY(1px);
+}
+
+/* 功能键行：矮键帽 */
+.senro-keyboard__key--fn {
+  max-height: 25px;
+  padding: 4px;
+}
+
+/* 弹出键：与功能键行同高，右侧留出间隔 */
+.senro-keyboard__key--eject {
+  margin-left: 16px;
+  padding: 4px 24px;
+}
+
+/* delete：宽键帽（左右加宽内衬） */
+.senro-keyboard__key--delete {
+  padding: 8px 24px;
+}
+
+/* 宽度变体：tab / 反斜杠 / caps lock / return ×2，shift ×3，空格 ×5 */
+.senro-keyboard__key--wide2 {
+  flex: 2;
+}
+
+.senro-keyboard__key--wide3 {
+  flex: 3;
+}
+
+.senro-keyboard__key--wide5 {
+  flex: 5;
+  min-width: 175px;
+  padding: 8px;
+}
+
+/* ⌥ / ⌘：符号键帽（大字号小内衬） */
+.senro-keyboard__key--alt,
+.senro-keyboard__key--command {
+  min-width: 35px;
+  padding: 2px;
+  font-size: 16px;
+}
+
+/* 方向键：窄键帽 */
+.senro-keyboard__key--arrow {
+  min-width: 30px;
+}
+
+/* 窄屏：键帽压缩为自适应紧凑布局 */
+@media (max-width: 640px) {
+  .senro-keyboard {
+    padding: 12px;
+    padding-bottom: 14px;
+  }
+
+  .senro-keyboard__key {
+    min-width: 0;
+    padding: 4px 2px;
+  }
+
+  .senro-keyboard__key--delete,
+  .senro-keyboard__key--eject {
+    padding: 4px 8px;
+  }
+
+  .senro-keyboard__key--wide5 {
+    min-width: 0;
+  }
+}
+
+/* 减少动效偏好：关闭按压位移 */
+@media (prefers-reduced-motion: reduce) {
+  .senro-keyboard__key {
+    transition: none;
+
+    &:hover,
+    &:active,
+    &.senro-keyboard__key--pressed,
+    &.senro-keyboard__key--pressed:hover {
+      transform: none;
+    }
+  }
+}

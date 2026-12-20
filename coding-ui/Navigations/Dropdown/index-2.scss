@@ -1,0 +1,71 @@
+/* Teleport 面板挂 body */
+.senro-dropdown__panel {
+  --senro-dd-fs: var(--fs-14);
+  --senro-dd-lh: var(--lh-22);
+  --senro-dd-item-h: var(--size-30);
+  --senro-dd-pad-x: var(--size-12);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-6);
+  padding: var(--size-4);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised, var(--surface));
+  box-shadow: var(--shadow-md);
+}
+
+.senro-dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-6);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--senro-dd-item-h, var(--size-30));
+  margin: 0;
+  padding: 0 var(--senro-dd-pad-x, var(--size-12));
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--main-text);
+  font-family: inherit;
+  font-size: var(--senro-dd-fs, var(--fs-14));
+  line-height: var(--senro-dd-lh, var(--lh-22));
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled):not(.senro-dropdown__item--disabled) {
+    background: var(--fill);
+    color: var(--primary);
+  }
+
+  &:disabled,
+  &--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.senro-dropdown__item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-14);
+  height: var(--size-14);
+  color: inherit;
+
+  svg {
+    width: var(--size-14);
+    height: var(--size-14);
+  }
+}
+
+.senro-dropdown__divider {
+  height: 0;
+  margin: 0;
+  border: none;
+  border-top: var(--border-1) solid var(--separator);
+}

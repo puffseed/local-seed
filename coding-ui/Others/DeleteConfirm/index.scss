@@ -1,0 +1,30 @@
+
+/* 悬浮框主体（Teleport 至 body，fixed 定位） */
+.senro-delete-confirm {
+  position: fixed;
+  z-index: 1700;
+  width: 200px;
+  padding: var(--size-12);
+  border: var(--border-1) solid var(--separator);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 var(--size-8) var(--size-24) rgba(0, 0, 0, 0.16);
+}
+
+.senro-delete-confirm__text {
+  margin: 0;
+  color: var(--main-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  overflow-wrap: anywhere;
+}
+
+.senro-delete-confirm__actions {
+  display: flex;
+  gap: var(--size-8);
+  margin-top: var(--size-10);
+}
+
+.senro-delete-confirm__actions :deep(.senro-button) {
+  flex: 1;
+}

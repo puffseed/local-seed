@@ -1,0 +1,40 @@
+
+/* Teleport 菜单挂 body */
+.senro-breadcrumb__menu {
+  margin: 0;
+  padding: var(--size-4);
+  list-style: none;
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised, var(--surface));
+  box-shadow: var(--shadow-md);
+}
+
+.senro-breadcrumb__menu-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: var(--size-30);
+  margin: 0;
+  padding: 0 var(--size-10);
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--main-text);
+  font-family: inherit;
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    background: var(--fill);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
