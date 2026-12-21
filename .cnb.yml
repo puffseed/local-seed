@@ -16,7 +16,7 @@ main:
         git remote add gh-target "https://github.com/puffseed/local-seed.git" || true
         git push gh-target "HEAD:main"
       imports:
-        - "puffseed/secrets/-/blob/main/github-sync.yml"
+        - "https://cnb.cool/puffseed/secrets/-/blob/main/github-sync.yml"
 
 # 2、tag 推送同步（版本标签）
 tag_push:
@@ -28,4 +28,4 @@ tag_push:
       git remote add gh-target "https://github.com/puffseed/local-seed.git" || true
       git push gh-target --tags
     imports:
-      - "puffseed/secrets/-/blob/main/github-sync.yml"
+      - "https://cnb.cool/puffseed/secrets/-/blob/main/github-sync.yml"
