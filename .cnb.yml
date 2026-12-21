@@ -14,7 +14,12 @@ main:
         # http header 注入 token，不把 token 写进远程地址，防止泄露
         git config --global http.https://github.com.extraHeader "Authorization: Bearer ${GITHUB_TOKEN}"
         git remote add gh-target "https://github.com/puffseed/local-seed.git" || true
-        git push gh-target "HEAD:main"
+        for i in 1 2 3 4 5; do
+          git push gh-target "HEAD:main" && ok=1 && break
+          echo "[sync] 第 $i 次推送失败，30s 后重试"
+          sleep 30
+        done
+        [ "$ok" = "1" ] || exit 1
       imports:
         - "https://cnb.cool/puffseed/secrets/-/blob/main/github-sync.yml"
 
@@ -26,6 +31,11 @@ tag_push:
       git config --global user.email "chenchunbo.email@163.com"
       git config --global http.https://github.com.extraHeader "Authorization: Bearer ${GITHUB_TOKEN}"
       git remote add gh-target "https://github.com/puffseed/local-seed.git" || true
-      git push gh-target --tags
+      for i in 1 2 3 4 5; do
+        git push gh-target --tags && ok=1 && break
+        echo "[sync] 第 $i 次推送失败，30s 后重试"
+        sleep 30
+      done
+      [ "$ok" = "1" ] || exit 1
     imports:
       - "https://cnb.cool/puffseed/secrets/-/blob/main/github-sync.yml"
