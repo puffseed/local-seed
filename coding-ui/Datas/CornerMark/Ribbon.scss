@@ -1,0 +1,118 @@
+.senro-corner-mark {
+  --mark-color: var(--error);
+  --mark-fold: color-mix(in srgb, var(--mark-color) 58%, #000);
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  &--top-left {
+    top: 0;
+    right: auto;
+    left: 0;
+  }
+
+  &--top-center {
+    top: 0;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+/*
+ * ===== ribbon · Premium 斜角绶带 =====
+ * 基准尺寸 150：偏移 -10 / 带宽 40 / 折角 10 / 投影 140 —— 全部相对 --cm 等比。
+ */
+.senro-corner-mark--ribbon {
+  --cm: var(--cm-size, 68px);
+  --mark-grad-from: color-mix(in srgb, var(--mark-color) 72%, #fff);
+  --mark-grad-to: color-mix(in srgb, var(--mark-color) 78%, #000);
+
+  top: calc(var(--cm) * -1 / 15);
+  right: calc(var(--cm) * -1 / 15);
+  width: var(--cm);
+  height: var(--cm);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: calc(var(--cm) / 15);
+    height: calc(var(--cm) / 15);
+    bottom: 0;
+    right: 0;
+    z-index: -1;
+    background: linear-gradient(
+      45deg,
+      var(--mark-grad-from) 0%,
+      var(--mark-color) 51%,
+      var(--mark-grad-to) 100%
+    );
+    box-shadow: calc(var(--cm) * -14 / 15) calc(var(--cm) * -14 / 15) var(--mark-fold);
+  }
+}
+
+.senro-corner-mark--ribbon.senro-corner-mark--top-left {
+  top: calc(var(--cm) * -1 / 15);
+  right: auto;
+  left: calc(var(--cm) * -1 / 15);
+
+  &::after {
+    right: auto;
+    left: 0;
+    box-shadow: calc(var(--cm) * 14 / 15) calc(var(--cm) * -14 / 15) var(--mark-fold);
+  }
+}
+
+.senro-corner-mark--ribbon.senro-corner-mark--top-center {
+  top: calc(var(--cm) * -1 / 15);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.senro-corner-mark__band {
+  --mark-grad-from: color-mix(in srgb, var(--mark-color) 72%, #fff);
+  --mark-grad-to: color-mix(in srgb, var(--mark-color) 78%, #000);
+
+  position: absolute;
+  width: 150%;
+  height: calc(var(--cm) * 4 / 15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 var(--size-4);
+  background: linear-gradient(
+    45deg,
+    var(--mark-grad-from) 0%,
+    var(--mark-color) 51%,
+    var(--mark-grad-to) 100%
+  );
+  color: #fff;
+  font-size: var(--fs-10);
+  font-weight: 600;
+  line-height: var(--lh-18);
+  letter-spacing: 0.1em;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.23);
+}
+
+.senro-corner-mark--ribbon.senro-corner-mark--top-right .senro-corner-mark__band {
+  transform: rotate(45deg) translateY(calc(var(--cm) * -2 / 15));
+}
+
+.senro-corner-mark--ribbon.senro-corner-mark--top-left .senro-corner-mark__band {
+  transform: rotate(-45deg) translateY(calc(var(--cm) * -2 / 15));
+}
+
+.senro-corner-mark--ribbon.senro-corner-mark--top-center .senro-corner-mark__band {
+  transform: rotate(45deg) translateY(calc(var(--cm) * -2 / 15));
+}

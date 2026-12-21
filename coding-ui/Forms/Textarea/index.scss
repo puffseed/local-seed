@@ -1,0 +1,163 @@
+
+/* 样式主源：原 Input type=textarea 列布局边框盒 */
+.senro-textarea {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: var(--size-10) var(--size-12) var(--size-8);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--title);
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.senro-textarea--focused {
+  border-color: var(--primary-border);
+  box-shadow: 0 0 0 3px var(--primary-bg);
+}
+
+.senro-textarea--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+
+  .senro-textarea__control,
+  .senro-textarea__clear,
+  .senro-textarea__count,
+  .senro-textarea__resize {
+    cursor: not-allowed;
+  }
+}
+
+.senro-textarea__control {
+  flex: none;
+  width: 100%;
+  height: auto;
+  min-height: calc(var(--lh-22) * 3);
+  padding: var(--size-4) 0 0;
+  border: none;
+  background: transparent;
+  color: var(--title);
+  font-family: inherit;
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  outline: none;
+  resize: none;
+  overflow: auto;
+
+  &::placeholder {
+    color: var(--secondary-text);
+    opacity: 0.7;
+    font-size: var(--fs-12);
+    line-height: var(--lh-20);
+  }
+}
+
+/* 移动端：输入字号提升到 16px，避免 iOS Safari 聚焦 <16px 时强制缩放；占位仍 12px */
+@media (max-width: 640px) {
+  .senro-textarea__control {
+    font-size: var(--fs-16);
+    line-height: var(--lh-24);
+
+    &::placeholder {
+      font-size: var(--fs-12);
+      line-height: var(--lh-20);
+    }
+  }
+}
+
+.senro-textarea--mono .senro-textarea__control {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+/* 自适应：放开三行 min-height，高度完全跟内容走（JS 写入） */
+.senro-textarea--autosize .senro-textarea__control {
+  min-height: var(--lh-22);
+  overflow-y: hidden;
+}
+
+.senro-textarea__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-6);
+  flex-shrink: 0;
+  margin-top: var(--size-4);
+  min-height: var(--size-20);
+}
+
+.senro-textarea__footer-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-6);
+  margin-left: auto;
+}
+
+.senro-textarea__clear {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-20);
+  height: var(--size-20);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--secondary-text);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    background: var(--separator);
+    color: var(--title);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.senro-textarea__count {
+  flex-shrink: 0;
+  color: var(--secondary-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+}
+
+.senro-textarea__resize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-20);
+  height: var(--size-20);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--secondary-text);
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+
+  &:hover {
+    color: var(--title);
+    background: color-mix(in srgb, var(--title) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+}

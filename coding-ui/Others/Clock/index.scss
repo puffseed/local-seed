@@ -1,0 +1,298 @@
+
+/* ===== 老式木壳挂钟：尺寸均由整机宽度 --senro-clock-size 派生（比例 1:1.475） ===== */
+.senro-clock {
+  --senro-dial: calc(var(--senro-clock-size) * 0.62);
+  display: inline-block;
+}
+
+/* 枣红木壳（受光/背光渐变 + 磨损高光棱） */
+.senro-clock__case {
+  position: relative;
+  width: var(--senro-clock-size);
+  height: calc(var(--senro-clock-size) * 1.475);
+  border-radius: calc(var(--senro-clock-size) * 0.045);
+  background: linear-gradient(90deg, #571f14 0%, #7d3526 14%, #6e2a1e 55%, #4c1a10 100%);
+  box-shadow:
+    0 calc(var(--senro-clock-size) * 0.05) calc(var(--senro-clock-size) * 0.14) rgba(50, 18, 8, 0.4),
+    inset 0 2px 0 rgba(255, 170, 140, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* 浅橙木纹面板（内嵌红框，大圆角） */
+.senro-clock__panel {
+  position: absolute;
+  top: 2.8%;
+  left: 8%;
+  right: 8%;
+  height: 54%;
+  border-radius: calc(var(--senro-clock-size) * 0.055);
+  background:
+    repeating-linear-gradient(90deg, rgba(190, 118, 40, 0.32) 0 3px, rgba(255, 255, 255, 0) 3px 17px),
+    repeating-linear-gradient(90deg, rgba(255, 226, 160, 0.3) 0 1px, rgba(255, 255, 255, 0) 1px 27px),
+    linear-gradient(180deg, #f0bf70 0%, #e8b25e 55%, #dda44e 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 236, 190, 0.4),
+    inset 0 -4px 8px rgba(150, 90, 25, 0.35),
+    0 1px 0 rgba(255, 200, 160, 0.18);
+}
+
+/* 表盘：细银圈 + 银白盘面 + 玻璃高光 */
+.senro-clock__face {
+  position: absolute;
+  top: calc(var(--senro-clock-size) * 0.083);
+  left: 50%;
+  width: var(--senro-dial);
+  height: var(--senro-dial);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #f0f0ee 0%, #e2e2e0 62%, #c9c9c6 100%);
+  box-shadow:
+    0 0 0 calc(var(--senro-dial) * 0.012) #b9b9b6,
+    0 0 0 calc(var(--senro-dial) * 0.026) #d9d9d6,
+    0 0 0 calc(var(--senro-dial) * 0.034) #8f8f8c,
+    inset 0 calc(var(--senro-dial) * 0.03) calc(var(--senro-dial) * 0.09) rgba(120, 120, 116, 0.32),
+    0 calc(var(--senro-dial) * 0.05) calc(var(--senro-dial) * 0.1) rgba(50, 18, 8, 0.35);
+}
+
+/* 分钟刻度 */
+.senro-clock__tick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--senro-dial) * 0.011);
+  min-width: 1px;
+  height: calc(var(--senro-dial) * 0.038);
+  border-radius: 1px;
+  background: #2a2a2c;
+}
+
+/* 数字钟点（黑色衬线粗体，实拍同款版式） */
+.senro-clock__numeral {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-family: Georgia, 'Times New Roman', 'STSong', serif;
+  font-weight: 700;
+  font-size: calc(var(--senro-dial) * 0.115);
+  line-height: 1;
+  color: #17171a;
+  user-select: none;
+}
+
+/* 星标（表盘中轴上方） */
+.senro-clock__brand {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #2a2a2c;
+  user-select: none;
+}
+
+.senro-clock__star {
+  display: block;
+  width: calc(var(--senro-dial) * 0.12);
+  height: calc(var(--senro-dial) * 0.12);
+}
+
+/* 上弦孔（中轴下方两枚，银圈包边） */
+.senro-clock__hole {
+  position: absolute;
+  top: 62%;
+  width: calc(var(--senro-dial) * 0.07);
+  height: calc(var(--senro-dial) * 0.07);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #4a4a4c, #131315 70%);
+  box-shadow:
+    0 0 0 calc(var(--senro-dial) * 0.016) #c6c6c3,
+    inset 0 1px 2px rgba(0, 0, 0, 0.6);
+
+  &--l {
+    left: calc(50% - var(--senro-dial) * 0.15);
+    transform: translateX(-50%);
+  }
+
+  &--r {
+    left: calc(50% + var(--senro-dial) * 0.15);
+    transform: translateX(-50%);
+  }
+}
+
+/* 指针（黑色时 / 分针 + 金色秒针） */
+.senro-clock__hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform-origin: 50% 100%;
+
+  &--hour {
+    width: calc(var(--senro-dial) * 0.055);
+    height: calc(var(--senro-dial) * 0.28);
+    border-radius: calc(var(--senro-dial) * 0.028);
+    background: #1c1c1e;
+  }
+
+  &--minute {
+    width: calc(var(--senro-dial) * 0.04);
+    height: calc(var(--senro-dial) * 0.42);
+    border-radius: calc(var(--senro-dial) * 0.02);
+    background: #1c1c1e;
+  }
+
+  &--second {
+    width: calc(var(--senro-dial) * 0.016);
+    height: calc(var(--senro-dial) * 0.46);
+    border-radius: calc(var(--senro-dial) * 0.01);
+    background: #d9a11b;
+  }
+}
+
+/* 中心轴点：黑轴 + 金点（实拍同款） */
+.senro-clock__axis {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--senro-dial) * 0.1);
+  height: calc(var(--senro-dial) * 0.1);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #1c1c1e;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 28%;
+    border-radius: 50%;
+    background: #d9a11b;
+  }
+}
+
+/* 玻璃摆锤窗：暗红内膛 */
+.senro-clock__window {
+  position: absolute;
+  top: 60%;
+  bottom: 6.5%;
+  left: 13%;
+  right: 13%;
+  overflow: hidden;
+  border-radius: calc(var(--senro-clock-size) * 0.02);
+  background: linear-gradient(180deg, #3a1812 0%, #4c211a 55%, #59271d 100%);
+  box-shadow:
+    inset 0 calc(var(--senro-clock-size) * 0.025) calc(var(--senro-clock-size) * 0.07) rgba(0, 0, 0, 0.5);
+}
+
+/* 装饰画：铺满摆锤窗 */
+.senro-clock__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 摆锤：绕窗顶悬挂点往复摆动（零宽容器定点旋转） */
+.senro-clock__swing {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  animation: senro-clock-swing 1.9s ease-in-out infinite alternate;
+}
+
+.senro-clock__rod {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--senro-clock-size) * 0.011);
+  min-width: 1.5px;
+  height: calc(var(--senro-clock-size) * 0.11);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #c9c9c5, #8f8f8c);
+}
+
+/* 棱纹摆锤盘：放射条纹 + 银圈 + 中心盖（盘径收小，完整悬于窗底拱弧之上） */
+.senro-clock__disc {
+  position: absolute;
+  top: calc(var(--senro-clock-size) * 0.11);
+  left: 0;
+  width: calc(var(--senro-clock-size) * 0.24);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 8deg, #e2e2df 0deg 7deg, #b5b5b2 7deg 14deg);
+  box-shadow:
+    0 0 0 calc(var(--senro-clock-size) * 0.012) #a8a8a5,
+    0 calc(var(--senro-clock-size) * 0.02) calc(var(--senro-clock-size) * 0.05) rgba(0, 0, 0, 0.45);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 30%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #e6e6e3, #a8a8a5 80%);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@keyframes senro-clock-swing {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+/* 玻璃反光层 */
+.senro-clock__glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 28%,
+    rgba(255, 255, 255, 0) 45%,
+    rgba(255, 255, 255, 0.08) 78%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  pointer-events: none;
+}
+
+/* 窗底上拱红木弧（实拍窗底弧线） */
+.senro-clock__arch {
+  position: absolute;
+  bottom: 0;
+  left: -14%;
+  width: 128%;
+  height: 17%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, #7d3526 0%, #571f14 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 170, 140, 0.18);
+  pointer-events: none;
+}
+
+/* 底部深色基座带 */
+.senro-clock__base {
+  position: absolute;
+  bottom: 0;
+  left: 1.5%;
+  right: 1.5%;
+  height: 5%;
+  border-radius: calc(var(--senro-clock-size) * 0.025);
+  background: linear-gradient(180deg, #5c2418 0%, #3f150c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 170, 140, 0.16);
+}
+
+/* 弱动效偏好：停摆 + 关闭秒针跳动 */
+@media (prefers-reduced-motion: reduce) {
+  .senro-clock__swing {
+    animation: none;
+    transform: rotate(0deg);
+  }
+
+  .senro-clock__hand {
+    transition: none;
+  }
+}

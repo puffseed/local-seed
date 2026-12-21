@@ -1,0 +1,217 @@
+.senro-st-exq {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  min-width: 0;
+  width: 100%;
+
+  &--left {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  &--center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  &--right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  &__text {
+    color: var(--title);
+    letter-spacing: -0.01em;
+  }
+
+  &__subtitle {
+    font-size: var(--fs-12);
+    font-weight: 500;
+    line-height: var(--lh-20);
+    color: var(--secondary-text);
+  }
+
+  /* 双圆 */
+  &__duo {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--size-16);
+    height: var(--size-16);
+  }
+
+  &__duo-fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--size-12);
+    height: var(--size-12);
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  &__duo-ring {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: var(--size-12);
+    height: var(--size-12);
+    border-radius: 50%;
+    border: var(--border-1) solid var(--title);
+    background: transparent;
+    box-sizing: border-box;
+  }
+
+  &__duo--soft {
+    width: var(--size-18, 18px);
+    height: var(--size-14);
+
+    .senro-st-exq__duo-fill {
+      left: 0;
+      bottom: 1px;
+      z-index: 1;
+    }
+  }
+
+  &__duo-soft {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: var(--size-12);
+    height: var(--size-12);
+    border-radius: 50%;
+    background: var(--primary-bg);
+  }
+
+  /* 一级 */
+  &--l1 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--size-4);
+    padding-top: var(--size-12);
+    position: relative;
+
+    &.senro-st-exq--center {
+      align-items: center;
+
+      /* 居中不展示右侧双圆装饰 */
+      .senro-st-exq__duo {
+        display: none;
+      }
+    }
+
+    &.senro-st-exq--right {
+      align-items: flex-end;
+
+      /* 居右：双圆改到主标题左侧 */
+      .senro-st-exq__l1-main {
+        flex-direction: row-reverse;
+      }
+    }
+
+    .senro-st-exq__text {
+      font-size: var(--fs-20);
+      font-weight: 700;
+      line-height: var(--lh-28);
+    }
+
+    .senro-st-exq__subtitle {
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+
+  &__l1-main {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-10);
+  }
+
+  &__index {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--title) 14%, transparent) 0%,
+      color-mix(in srgb, var(--title) 4%, transparent) 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  &--center &__index {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  &--right &__index {
+    left: auto;
+    right: 0;
+  }
+
+  &__accent {
+    display: block;
+    width: var(--size-28, 28px);
+    height: 4px;
+    margin-top: var(--size-4);
+    border-radius: 2px;
+    background: var(--primary);
+  }
+
+  /* 二级 */
+  &--l2 {
+    gap: var(--size-10);
+
+    .senro-st-exq__text {
+      font-size: var(--fs-16);
+      font-weight: 600;
+      line-height: var(--lh-24);
+    }
+
+    .senro-st-exq__subtitle {
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    &.senro-st-exq--right {
+      flex-direction: row-reverse;
+    }
+  }
+
+  /* 三级 */
+  &--l3 {
+    gap: var(--size-8);
+
+    .senro-st-exq__text {
+      font-size: var(--fs-14);
+      font-weight: 600;
+      line-height: var(--lh-22);
+    }
+
+    &.senro-st-exq--right {
+      flex-direction: row-reverse;
+    }
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: var(--size-8);
+    height: var(--size-8);
+    border-radius: 50%;
+    background: var(--primary);
+  }
+}

@@ -1,0 +1,451 @@
+.senro-nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4);
+  width: 100%;
+  min-width: 0;
+}
+
+/* 顶部导航：胶囊横排居中 */
+.senro-nav-menu--top {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-12);
+}
+
+/* 顶部导航 underline 形态：上下结构——文字（上）+ 短横线（下，居中） */
+.senro-nav-menu__underline {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-4);
+  margin: 0;
+  padding: 0 var(--size-12);
+  border: none;
+  background: none;
+  color: var(--main-text);
+  font: inherit;
+  font-size: var(--fs-12);
+  line-height: var(--lh-20, 20px);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+
+  &::after {
+    content: '';
+    width: var(--size-20, 20px);
+    height: 2px;
+    border-radius: var(--radius-pill, 2px);
+    background: transparent;
+    transition: background var(--dur-fast) ease;
+  }
+
+  &:hover:not(.is-disabled):not(.is-active) {
+    color: var(--primary);
+
+    &::after {
+      background: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+  }
+
+  &.is-active {
+    color: var(--primary);
+    font-weight: 600;
+
+    &::after {
+      background: var(--primary);
+    }
+  }
+
+  &.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+.senro-nav-menu__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--size-24);
+  padding: 0 var(--size-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--main-text);
+  font: inherit;
+  font-size: var(--fs-12);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+
+  &:hover:not(.is-disabled):not(.is-active) {
+    border-color: var(--primary-border);
+    color: var(--primary);
+  }
+
+  &.is-active {
+    border-color: var(--primary-border);
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  &.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.senro-nav-menu__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4);
+}
+
+/* 分组标题：label + 发丝分隔线 + 手风琴小图标（1:1 命中区） */
+.senro-nav-menu__group {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4);
+  min-width: 0;
+  margin: var(--size-8) 0 0;
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+}
+
+/* 收起态分组标记：名称前缀首字徽标（悬停 / 聚焦弹出本组菜单列表） */
+.senro-nav-menu__group-rail {
+  display: flex;
+  justify-content: flex-start;
+  margin: var(--size-8) 0 0;
+}
+
+.senro-nav-menu__group-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-24, var(--size-24));
+  height: var(--size-24, var(--size-24));
+  padding: 0;
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+
+  &:hover {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: var(--border-1);
+  }
+}
+
+/* 收起态分组悬浮菜单列表（Teleport 挂 body，fixed 定位于徽标右侧） */
+.senro-nav-menu__flyout {
+  position: fixed;
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4);
+  min-width: 168px;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  padding: var(--size-8);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  /* 遮罩投影语义色（非主题变量），固定值不随外观联动 */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+/* 悬浮列表标题：对齐展开态分组标题（label + 发丝分隔线 + 圆点） */
+.senro-nav-menu__flyout-title {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4);
+  margin: 0;
+  padding: 0 var(--size-8) var(--size-4);
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.senro-nav-menu__flyout-rule {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+
+  &::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  &::after {
+    content: '';
+    flex-shrink: 0;
+    width: var(--size-4);
+    height: var(--size-4);
+    border-radius: 50%;
+    background: var(--border);
+  }
+}
+
+.senro-nav-menu__flyout-item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  width: 100%;
+  height: var(--size-32);
+  padding: 0 var(--size-8);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--main-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+
+  &:hover:not(.is-disabled) {
+    background: var(--fill);
+    font-weight: 600;
+  }
+
+  &.is-active {
+    background: var(--primary-bg, var(--fill));
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  &.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.senro-nav-menu__flyout-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.senro-nav-menu__group-label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.senro-nav-menu__group-rule {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+
+  &::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  &::after {
+    content: '';
+    flex-shrink: 0;
+    width: var(--size-4);
+    height: var(--size-4);
+    border-radius: 50%;
+    background: var(--border);
+  }
+}
+
+.senro-nav-menu__group-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-16);
+  height: var(--size-16);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--secondary-text);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+
+  svg {
+    display: block;
+    width: var(--size-12);
+    height: var(--size-12);
+    transition: transform var(--dur-fast) ease;
+  }
+
+  svg.is-open {
+    transform: rotate(180deg);
+  }
+
+  &:hover {
+    color: var(--title);
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: var(--border-1);
+  }
+}
+
+/* 菜单项：固定高 32px（与收起态 1:1 激活块同高）；文字 12px，悬停加粗 */
+.senro-nav-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  width: 100%;
+  height: var(--size-32);
+  padding: 0 var(--size-10);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--main-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+
+  &:hover:not(.is-disabled) {
+    background: var(--fill);
+    font-weight: 600;
+  }
+
+  &.is-active {
+    background: var(--primary-bg, var(--fill));
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  &.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+/* 图标 1:1 命中方盒（16×16 居中；iconfont 宽字形 / 自定义 SVG 均锁定比例不变形） */
+.senro-nav-menu__item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-16);
+  height: var(--size-16);
+  font-size: var(--size-14, var(--fs-14));
+  line-height: 1;
+  overflow: hidden;
+  color: var(--secondary-text);
+
+  :deep(svg) {
+    display: block;
+    width: var(--size-16);
+    height: var(--size-16);
+  }
+}
+
+.senro-nav-menu__item.is-active .senro-nav-menu__item-icon,
+.senro-nav-menu__item:hover:not(.is-disabled) .senro-nav-menu__item-icon {
+  color: inherit;
+}
+
+.senro-nav-menu__item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 收起态（图标栏）：内容居左；菜单项与分组徽标同口径（24 命中块 + 浅底描边） */
+.senro-nav-menu--collapsed {
+  gap: var(--size-8);
+}
+
+.senro-nav-menu--collapsed .senro-nav-menu__section {
+  align-items: flex-start;
+  gap: var(--size-8);
+}
+
+.senro-nav-menu--collapsed .senro-nav-menu__group-rail {
+  margin: 0;
+}
+
+/* Tooltip 触发层改为块级，保证列方向 gap 生效 */
+.senro-nav-menu--collapsed :deep(.senro-tooltip__wrapper) {
+  display: flex;
+}
+
+.senro-nav-menu--collapsed .senro-nav-menu__item {
+  width: var(--size-24);
+  height: var(--size-24);
+  flex: none;
+  align-self: flex-start;
+  justify-content: center;
+  padding: 0;
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--secondary-text);
+
+  &:hover:not(.is-disabled) {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    background: var(--fill);
+    font-weight: 600;
+  }
+
+  &.is-active {
+    border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    background: var(--primary-bg, var(--fill));
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .senro-nav-menu__item-label {
+    display: none;
+  }
+
+  .senro-nav-menu__item-icon {
+    width: var(--size-14, 14px);
+    height: var(--size-14, 14px);
+    font-size: var(--fs-12);
+    color: inherit;
+  }
+}

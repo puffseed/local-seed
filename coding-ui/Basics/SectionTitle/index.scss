@@ -1,0 +1,152 @@
+
+.senro-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  min-width: 0;
+  width: 100%;
+
+  &--spaced {
+    margin-bottom: var(--size-12);
+  }
+
+  &--suite {
+    display: block;
+  }
+
+  &--left {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  &--center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  &--right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  /* 字号：一级 20 / 二级 16 / 三级 14 */
+  &--l1 .senro-section-title__text {
+    font-size: var(--fs-20);
+    font-weight: 700;
+    line-height: var(--lh-28);
+    letter-spacing: -0.01em;
+    color: var(--title);
+  }
+
+  &--l2 .senro-section-title__text {
+    font-size: var(--fs-16);
+    font-weight: 600;
+    line-height: var(--lh-24);
+    letter-spacing: -0.01em;
+    color: var(--title);
+  }
+
+  &--l3 .senro-section-title__text {
+    font-size: var(--fs-14);
+    font-weight: 600;
+    line-height: var(--lh-22);
+    letter-spacing: -0.01em;
+    color: var(--title);
+  }
+
+  &__subtitle {
+    font-size: var(--fs-12);
+    font-weight: 400;
+    line-height: var(--lh-20);
+    color: var(--secondary-text);
+  }
+
+  /* ===== classic 左竖线 ===== */
+  &__bar {
+    flex-shrink: 0;
+    width: 3px;
+    border-radius: 2px 0 0 2px;
+    background: var(--primary);
+  }
+
+  &--l1 .senro-section-title__bar {
+    height: var(--size-20);
+  }
+
+  &--l2 .senro-section-title__bar {
+    height: var(--size-16);
+  }
+
+  &--l3 .senro-section-title__bar {
+    height: var(--size-14);
+  }
+
+  &--classic.senro-section-title--right {
+    flex-direction: row-reverse;
+
+    .senro-section-title__bar {
+      border-radius: 0 2px 2px 0;
+    }
+  }
+
+  /* ===== ears 双耳 ===== */
+  &--ears {
+    justify-content: center;
+    gap: var(--size-12);
+  }
+
+  &__ear {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-6);
+    flex-shrink: 0;
+  }
+
+  &__ear-line {
+    display: block;
+    width: 28px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--primary-border) 0%, var(--primary) 100%);
+
+    .senro-section-title__ear--right & {
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-border) 100%);
+    }
+  }
+
+  &__ear-jewel {
+    display: block;
+    width: var(--size-6);
+    height: var(--size-6);
+    background: var(--primary);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* ===== underline 居中横线 ===== */
+  &--underline {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--size-8);
+    text-align: center;
+
+    .senro-section-title__text {
+      padding-bottom: var(--size-2);
+    }
+
+    .senro-section-title__subtitle {
+      margin-top: calc(var(--size-4) * -1);
+      font-size: var(--fs-14);
+      line-height: var(--lh-22);
+    }
+  }
+
+  &__rule {
+    flex-shrink: 0;
+    width: var(--size-36);
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+  }
+}

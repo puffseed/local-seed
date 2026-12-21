@@ -1,0 +1,83 @@
+.senro-badge {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+
+  &__mark {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translate(50%, -50%);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-16, 16px);
+    height: var(--size-16, 16px);
+    padding: 0 4px;
+    border-radius: 999px;
+    color: var(--white, #fff);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    border: 2px solid var(--surface, #fff);
+    box-sizing: border-box;
+
+    &--primary {
+      background: var(--primary);
+    }
+    &--success {
+      background: var(--success);
+    }
+    &--warning {
+      background: var(--warning);
+    }
+    &--danger {
+      background: var(--error);
+    }
+    &--info {
+      background: var(--info);
+    }
+
+    &--dot {
+      min-width: 8px;
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border-width: 0;
+    }
+
+    &--pulse {
+      min-width: var(--size-16, 16px);
+      height: var(--size-16, 16px);
+    }
+  }
+
+  &__ping {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: inherit;
+    opacity: 0.75;
+    animation: senro-badge-ping 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  &__text {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@keyframes senro-badge-ping {
+  75%,
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-badge__ping {
+    animation: none;
+  }
+}

@@ -1,0 +1,104 @@
+/* 下拉面板（Teleport 到 body）：fixed 定位 + 独立滚动区；层级须高于全站弹窗遮罩（3100） */
+.senro-select__panel {
+  position: fixed;
+  z-index: 3600;
+  max-height: var(--size-300, 300px);
+  overflow-y: auto;
+  padding: var(--size-8);
+  border: var(--border-1) solid var(--separator);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+}
+
+.senro-select__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-8);
+}
+
+.senro-select__group {
+  padding: var(--size-6) var(--size-12) var(--size-6);
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  font-weight: 500;
+}
+
+.senro-select__option {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  height: var(--size-30);
+  padding: 0 var(--size-12);
+  border-radius: var(--radius-sm);
+  color: var(--main-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  box-sizing: border-box;
+
+  &:hover {
+    background: var(--fill);
+  }
+}
+
+.senro-select__option--highlight {
+  background: var(--fill);
+}
+
+.senro-select__option--active {
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.senro-select__option--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.senro-select__option-label {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.senro-select__empty {
+  margin: 0;
+  padding: var(--size-12);
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: center;
+}
+
+/* 面板出场动画 */
+.senro-select-fade-enter-active,
+.senro-select-fade-leave-active {
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+
+.senro-select-fade-enter-from,
+.senro-select-fade-leave-to {
+  opacity: 0;
+  transform: translateY(calc(var(--size-4) * -0.5));
+}
+
+/* 向上展开（placement="top"）：面板自下方淡入，动画方向与展开方向一致 */
+.senro-select__panel--top {
+  transform-origin: bottom;
+
+  &.senro-select-fade-enter-from,
+  &.senro-select-fade-leave-to {
+    transform: translateY(calc(var(--size-4) * 0.5));
+  }
+}

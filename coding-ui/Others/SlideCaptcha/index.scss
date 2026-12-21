@@ -1,0 +1,292 @@
+
+.senro-captcha {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 画布舞台 */
+.senro-captcha-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--bg);
+  transition: box-shadow 0.2s ease;
+
+  &.is-success {
+    box-shadow: inset 0 0 0 2px var(--success);
+  }
+
+  &.is-fail {
+    animation: senro-captcha-shake 0.3s ease;
+  }
+}
+
+.senro-captcha-stage__bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.senro-captcha-stage__piece {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  transition: left 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  &.is-dragging {
+    transition: none;
+  }
+}
+
+/* 状态浮层（失败 / 通过） */
+.senro-captcha-toast {
+  position: absolute;
+  left: 50%;
+  bottom: var(--size-8);
+  transform: translate(-50%, 0);
+  padding: var(--size-4) var(--size-12);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  color: var(--white);
+  white-space: nowrap;
+  pointer-events: none;
+
+  &--fail {
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  &--success {
+    background: rgba(52, 199, 89, 0.92);
+  }
+}
+
+.senro-captcha-toast-enter-active,
+.senro-captcha-toast-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.senro-captcha-toast-enter-from,
+.senro-captcha-toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, var(--size-6));
+}
+
+/* 滑块区（高 24px） */
+.senro-captcha-slider {
+  position: relative;
+  height: var(--size-24);
+  margin-top: var(--size-12);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.senro-captcha-slider__rail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  /* 与滑块等高的全宽药丸轨道 */
+  height: var(--size-24);
+  transform: translateY(-50%);
+  border-radius: var(--radius-pill);
+  /* 浅灰轨道 + 极轻内陷，衬托绿色滑块（不依赖 color-mix，旧内核同样可见） */
+  background: var(--border, #e5e5ea);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* 拖拽进度填充：成功色浅底，随滑块扫过区域增长 */
+.senro-captcha-slider__fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: var(--size-24);
+  transform: translateY(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--success-bg, #eaf9ee);
+  pointer-events: none;
+  transition: width 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* 拖动中填充即时跟随（去掉回弹过渡），松手后与按钮同曲线归位 */
+.senro-captcha-slider.is-dragging .senro-captcha-slider__fill {
+  transition: none;
+}
+
+/* 轨道内操作提示：左侧以滑块宽度让位，静止态不被按钮遮挡；拖动开始即隐藏 */
+.senro-captcha-slider__hint {
+  position: absolute;
+  top: 50%;
+  left: calc(64px + var(--size-8));
+  right: var(--size-10);
+  transform: translateY(-50%);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  color: var(--secondary-text);
+  pointer-events: none;
+}
+
+.senro-captcha-hint-enter-active,
+.senro-captcha-hint-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.senro-captcha-hint-enter-from,
+.senro-captcha-hint-leave-to {
+  opacity: 0;
+}
+
+.senro-captcha-slider__knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: var(--size-24);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  /* 成功色实底（变量缺失时回退字面值，不依赖 color-mix） */
+  background: var(--success, #34c759);
+  box-shadow: 0 2px 8px rgba(52, 199, 89, 0.42);
+  color: var(--white, #ffffff);
+  cursor: grab;
+  transform: translateY(-50%);
+  transition:
+    left 0.28s cubic-bezier(0.22, 0.61, 0.36, 1),
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 3px 10px rgba(52, 199, 89, 0.52);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  &.is-dragging {
+    /* 拖动中禁用位移动画，指针即所即所得；按钮微放大 + 投影加深强调抓取态 */
+    transition: background 0.2s ease;
+    transform: translateY(-50%) scale(1.04);
+    box-shadow: 0 5px 14px rgba(52, 199, 89, 0.58);
+  }
+
+  &.is-success {
+    background: var(--success-hover, #30d158);
+    cursor: default;
+  }
+}
+
+.senro-captcha-slider__bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+
+  i {
+    display: block;
+    width: 2px;
+    height: var(--size-12);
+    border-radius: 1px;
+    background: var(--white);
+    opacity: 0.95;
+  }
+}
+
+.senro-captcha-slider__check {
+  display: block;
+  width: var(--size-16);
+  height: var(--size-16);
+}
+
+/* 辅助操作 */
+.senro-captcha-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-8);
+  margin-top: var(--size-8);
+}
+
+/* 触屏微调条：默认隐藏（键盘可用方向键 / Enter），触屏端展示 */
+.senro-captcha-nudge {
+  display: none;
+  align-items: center;
+  gap: var(--size-8);
+  margin-top: var(--size-8);
+}
+
+@media (hover: none) {
+  .senro-captcha-nudge {
+    display: flex;
+  }
+}
+
+.senro-captcha-nudge__btn {
+  flex: 1;
+  height: var(--size-32);
+  padding: 0 var(--size-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--main-text);
+  font-family: inherit;
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  cursor: pointer;
+
+  &:active {
+    background: var(--primary-bg);
+    color: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.senro-captcha-nudge__btn--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+
+  &:active {
+    background: var(--primary-hover);
+    color: var(--white);
+  }
+}
+
+@keyframes senro-captcha-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(calc(var(--size-6) * -1));
+  }
+
+  75% {
+    transform: translateX(var(--size-6));
+  }
+}

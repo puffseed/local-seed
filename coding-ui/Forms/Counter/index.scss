@@ -1,0 +1,100 @@
+
+.senro-counter {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--size-30);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+
+  &:focus-within {
+    border-color: var(--primary-border);
+    box-shadow: 0 0 0 3px var(--primary-bg);
+  }
+
+  &--disabled {
+    opacity: 0.55;
+  }
+
+  &--small {
+    height: var(--size-24);
+  }
+}
+
+.senro-counter__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-24);
+  padding: 0;
+  border: none;
+  background: var(--fill);
+  color: var(--secondary-text);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+
+  .senro-counter--small & {
+    width: var(--size-20);
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--primary);
+    background: var(--primary-bg);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.senro-counter__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  /* 固定窄输入区，避免 text input 默认 size=20 撑宽 */
+  width: var(--size-48);
+  min-width: 0;
+}
+
+.senro-counter__field:has(.senro-counter__unit) {
+  width: calc(var(--size-48) + var(--size-12));
+}
+
+.senro-counter__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  /* 左右内边距 8px，单位时右侧再让位 */
+  padding: 0 var(--size-8);
+  border: none;
+  background: transparent;
+  color: var(--main-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: 1;
+  text-align: center;
+  outline: none;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.senro-counter__unit {
+  position: absolute;
+  right: var(--size-6);
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  pointer-events: none;
+}
+
+.senro-counter__field:has(.senro-counter__unit) .senro-counter__input {
+  padding-right: var(--size-20);
+}

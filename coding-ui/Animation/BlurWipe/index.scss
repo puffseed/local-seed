@@ -1,0 +1,142 @@
+
+.senro-blur-wipe {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.senro-blur-wipe__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* 全屏高；带宽略大于视口，给左右长羽化留余量 */
+  width: var(--sbw-width, 120vw);
+  min-height: 100%;
+  background: var(--sbw-tint);
+  -webkit-backdrop-filter: blur(var(--sbw-blur, 14px)) saturate(1.08);
+  backdrop-filter: blur(var(--sbw-blur, 14px)) saturate(1.08);
+  will-change: transform;
+}
+
+.senro-blur-wipe__band--ltr,
+.senro-blur-wipe__band--rtl {
+  left: 0;
+}
+
+/*
+ * 左→右：拖尾（左缘）长距渐隐，领先（右缘）亦软出；
+ * 多档 alpha 避免「齐边硬切」，收尾时左侧仍是模糊渐变
+ */
+.senro-blur-wipe__band--ltr {
+  transform: translate3d(-100%, 0, 0);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.18) 10%,
+    rgb(0 0 0 / 0.55) 22%,
+    #000 34%,
+    #000 66%,
+    rgb(0 0 0 / 0.55) 78%,
+    rgb(0 0 0 / 0.18) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.18) 10%,
+    rgb(0 0 0 / 0.55) 22%,
+    #000 34%,
+    #000 66%,
+    rgb(0 0 0 / 0.55) 78%,
+    rgb(0 0 0 / 0.18) 90%,
+    transparent 100%
+  );
+}
+
+/* 右→左：镜像羽化（拖尾在右缘） */
+.senro-blur-wipe__band--rtl {
+  transform: translate3d(100vw, 0, 0);
+  -webkit-mask-image: linear-gradient(
+    270deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.18) 10%,
+    rgb(0 0 0 / 0.55) 22%,
+    #000 34%,
+    #000 66%,
+    rgb(0 0 0 / 0.55) 78%,
+    rgb(0 0 0 / 0.18) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    270deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.18) 10%,
+    rgb(0 0 0 / 0.55) 22%,
+    #000 34%,
+    #000 66%,
+    rgb(0 0 0 / 0.55) 78%,
+    rgb(0 0 0 / 0.18) 90%,
+    transparent 100%
+  );
+}
+
+.senro-blur-wipe__band--ltr.senro-blur-wipe__band--run {
+  animation: senro-blur-wipe-ltr var(--sbw-duration, 1700ms)
+    cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+}
+
+.senro-blur-wipe__band--rtl.senro-blur-wipe__band--run {
+  animation: senro-blur-wipe-rtl var(--sbw-duration, 1700ms)
+    cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+}
+
+.senro-blur-wipe--reduced .senro-blur-wipe__band {
+  left: 0;
+  right: 0;
+  width: 100% !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transform: none;
+  opacity: 0;
+}
+
+.senro-blur-wipe--reduced .senro-blur-wipe__band--run {
+  animation: senro-blur-wipe-flash 160ms ease both;
+}
+
+@keyframes senro-blur-wipe-ltr {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100vw + 100%), 0, 0);
+  }
+}
+
+@keyframes senro-blur-wipe-rtl {
+  from {
+    transform: translate3d(100vw, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes senro-blur-wipe-flash {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-blur-wipe__band--run {
+    animation-duration: 160ms;
+  }
+}

@@ -1,0 +1,45 @@
+
+.senro-answer-loading {
+  display: inline-block;
+  width: fit-content;
+  font-weight: bold;
+  font-family: var(--font-mono);
+  /* font-size / line-height 由 :style 内联（默认 16 / 对齐 --lh-24） */
+  /* 实色打底：扫光不支持 / color-mix 失效时仍保持可见，避免工作台生成区「假空白」 */
+  color: var(--title);
+  /* puffseed：扫光斑 = 主色混页面底——随外观主题（浅 / 深 / 森林等）联动，禁止写死品牌色 */
+  background: radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--primary) 65%, var(--bg)) 94%,
+      var(--title)
+    )
+    right / calc(200% - 1em) 100%;
+  /* 扫光周期长于 --dur-slow，保持匀速往返（linear 刻意不用 --ease-*） */
+  animation: senro-answer-loading-sweep 1s infinite alternate linear;
+
+  /* 仅当 background-clip 与 color-mix 均可用时才透明填色；否则保留实色字，防止渐变失效后整段不可见 */
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) and
+    (background: color-mix(in srgb, red 50%, blue)) {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+@keyframes senro-answer-loading-sweep {
+  100% {
+    background-position: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-answer-loading {
+    color: var(--title);
+    -webkit-text-fill-color: var(--title);
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    animation: none;
+  }
+}

@@ -1,0 +1,16 @@
+
+.senro-lazy-load {
+  width: 100%;
+}
+
+.senro-lazy-load__more {
+  display: flex;
+  justify-content: center;
+  padding: var(--size-16) 0 var(--size-8);
+}
+
+.senro-lazy-load__end {
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+}

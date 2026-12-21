@@ -1,0 +1,268 @@
+
+.senro-tag {
+  /* 语义色默认值（由 type 修饰类覆盖） */
+  --senro-tag-color: var(--primary);
+  --senro-tag-bg: var(--primary-bg);
+  --senro-tag-border: var(--primary-border);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4);
+  max-width: 100%;
+  height: var(--size-24);
+  padding: 0 var(--size-8);
+  border: var(--border-1) solid var(--senro-tag-border);
+  border-radius: var(--radius-sm);
+  background: var(--senro-tag-bg);
+  color: var(--senro-tag-color);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.senro-tag--no-transition {
+  transition: none;
+}
+
+.senro-tag__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.senro-tag__text--editable {
+  cursor: text;
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--senro-tag-color);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs, 4px);
+  }
+}
+
+.senro-tag__input {
+  min-width: 4em;
+  max-width: 12em;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  outline: none;
+}
+
+.senro-tag__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--size-8);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.senro-tag__add-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.senro-tag__add-label {
+  line-height: 1;
+}
+
+.senro-tag__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-12);
+  height: var(--size-12);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity var(--dur-fast) ease, background var(--dur-fast) ease;
+
+  &:hover {
+    opacity: 1;
+    background: var(--hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--senro-tag-color);
+    outline-offset: var(--border-1);
+  }
+}
+
+/* ===== 语义色 ===== */
+.senro-tag--primary {
+  --senro-tag-color: var(--primary);
+  --senro-tag-bg: var(--primary-bg);
+  --senro-tag-border: var(--primary-border);
+}
+
+.senro-tag--success {
+  --senro-tag-color: var(--success);
+  --senro-tag-bg: var(--success-bg);
+  --senro-tag-border: var(--success-border);
+}
+
+.senro-tag--info {
+  --senro-tag-color: var(--info);
+  --senro-tag-bg: var(--info-bg);
+  --senro-tag-border: var(--info-border);
+}
+
+.senro-tag--warning {
+  --senro-tag-color: var(--warning);
+  --senro-tag-bg: var(--warning-bg);
+  --senro-tag-border: var(--warning-border);
+}
+
+.senro-tag--danger {
+  --senro-tag-color: var(--error);
+  --senro-tag-bg: var(--error-bg);
+  --senro-tag-border: var(--error-border);
+}
+
+/* ===== 效果 ===== */
+.senro-tag--dark {
+  --senro-tag-bg: var(--senro-tag-color);
+  --senro-tag-border: var(--senro-tag-color);
+  color: var(--white);
+}
+
+/* plain：沿用基座描边淡底，无额外修饰类 */
+
+.senro-tag--light {
+  border-color: transparent;
+}
+
+/* ===== 新增入口：虚线描边；内边距交给按钮以垂直居中 ===== */
+.senro-tag--addable {
+  border-style: dashed;
+  background: transparent;
+  padding: 0;
+
+  &.senro-tag--light {
+    border-color: var(--senro-tag-border);
+  }
+
+  &.senro-tag--editing {
+    padding: 0 var(--size-8);
+  }
+}
+
+.senro-tag--editing {
+  border-style: solid;
+}
+
+/* ===== 圆角 ===== */
+.senro-tag--round {
+  border-radius: var(--radius-pill);
+}
+
+/* ===== 下拉选择形态 ===== */
+.senro-tag--selectable {
+  cursor: pointer;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--senro-tag-color);
+    outline-offset: var(--border-1);
+  }
+}
+
+.senro-tag--select-open {
+  border-color: var(--senro-tag-color);
+}
+
+.senro-tag__caret {
+  display: block;
+  flex: 0 0 auto;
+  margin-left: calc(var(--size-4) * -1 / 2);
+  transition: transform var(--dur-fast) ease;
+}
+
+.senro-tag--select-open .senro-tag__caret {
+  transform: rotate(180deg);
+}
+
+/* 浮层已 Teleport 至 body：仅尺寸配色在此声明，定位（fixed/top/left/z-index）由 JS 内联写入 */
+.senro-tag__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4);
+  min-width: 140px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--size-6) var(--size-4);
+  border: var(--border-1) solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
+}
+
+.senro-tag__menu-item {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: var(--border-1);
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* 选项以标签胶囊形态展示：随机语义色浅底彩字，选中项反白高亮 */
+.senro-tag__option-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: var(--size-24);
+  padding: 0 var(--size-8);
+  border: var(--border-1) solid var(--senro-tag-border);
+  border-radius: var(--radius-pill);
+  background: var(--senro-tag-bg);
+  color: var(--senro-tag-color);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: var(--lh-20);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.senro-tag__menu-item:hover .senro-tag__option-tag {
+  border-color: var(--senro-tag-color);
+}
+
+.senro-tag__menu-item--active .senro-tag__option-tag {
+  border-color: var(--senro-tag-color);
+  background: var(--senro-tag-color);
+  color: var(--white);
+  font-weight: 600;
+}

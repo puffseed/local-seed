@@ -1,0 +1,130 @@
+.senro-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-8, 8px);
+  user-select: none;
+
+  &--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--readonly,
+  &--disabled {
+    .senro-rate__half,
+    .senro-rate__full {
+      cursor: default;
+      pointer-events: none;
+    }
+  }
+
+  &__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  &__item {
+    position: relative;
+    width: var(--size-24, 24px);
+    height: var(--size-24, 24px);
+    font-size: var(--size-24, 24px);
+    color: var(--border, #c0c4cc);
+
+    &--full,
+    &--half {
+      color: var(--senro-rate-active);
+    }
+
+    &--full .senro-rate__icon--empty,
+    &--half .senro-rate__icon--empty {
+      opacity: 0;
+    }
+
+    &--full .senro-rate__icon--solid {
+      opacity: 1;
+      animation: senro-rate-star 0.45s var(--ease-apple, ease);
+    }
+
+    &--half .senro-rate__icon--solid {
+      opacity: 1;
+      clip-path: inset(0 50% 0 0);
+      animation: senro-rate-star 0.45s var(--ease-apple, ease);
+    }
+
+    &--empty .senro-rate__icon--solid {
+      opacity: 0;
+    }
+  }
+
+  &__half,
+  &__full {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1;
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+  }
+
+  &__half {
+    left: 0;
+    width: 50%;
+  }
+
+  &__full {
+    right: 0;
+    width: 50%;
+  }
+
+  &:not(.senro-rate--half) &__full {
+    left: 0;
+    width: 100%;
+  }
+
+  &__icon {
+    position: absolute;
+    inset: 0;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    pointer-events: none;
+    transition: opacity var(--dur-fast, 0.2s) var(--ease-apple, ease);
+  }
+
+  &__text {
+    font-size: var(--fs-12, 12px);
+    color: var(--muted, #909399);
+    line-height: var(--lh-20, 20px);
+    min-width: 2em;
+  }
+}
+
+@keyframes senro-rate-star {
+  0% {
+    transform: rotate(0deg) scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: rotate(10deg) scale(1.25);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-rate__item--full .senro-rate__icon--solid,
+  .senro-rate__item--half .senro-rate__icon--solid {
+    animation: none;
+  }
+}

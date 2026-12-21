@@ -1,0 +1,72 @@
+
+.senro-file-preview {
+  width: 100%;
+}
+
+.senro-file-preview--image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  padding: var(--size-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+
+  /* 显式 height 场景（分享页全屏舞台）：去边距贴边充满 */
+  &--image-fill {
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+.senro-file-preview__img {
+  display: block;
+  max-width: 100%;
+  max-height: clamp(240px, 52dvh, 640px);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+
+  /* 显式 height 场景（分享页全屏舞台）：充满容器高度，比例裁剪居中 */
+  &--fill {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
+}
+
+.senro-file-preview__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-12);
+  padding: var(--size-24);
+}
+
+.senro-file-preview__retry {
+  padding: var(--size-6) var(--size-16);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--title);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+
+  &:hover {
+    border-color: var(--primary-border);
+    background: var(--primary-bg);
+    color: var(--primary);
+  }
+}
+
+.senro-file-preview--unsupported {
+  padding: var(--size-24);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}

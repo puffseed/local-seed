@@ -1,0 +1,257 @@
+
+/* ===== 固定定位：锚定首页头像（.avatar-orbit）右下角 ===== */
+/* 相对头像中心偏移 +100px / +138px，居中对齐自身 → 人物 / 机器球 两种形态切换时落位不跳动 */
+.bzbot {
+  position: absolute;
+  left: calc(50% + var(--senro-robot-offset-x, 100px));
+  top: calc(50% + var(--senro-robot-offset-y, 138px));
+  /* 层级高于 hero 文本行，提示气泡不被姓名 / 职业标签遮挡 */
+  z-index: 8;
+  width: 92px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ===== 移动端：整体等比缩小并收敛偏移，避免挤出屏幕与压住文字 ===== */
+@media (max-width: 640px) {
+  .bzbot {
+    left: calc(50% + 70px);
+    top: calc(50% + 96px);
+    transform: translate(-50%, -50%) scale(0.78);
+  }
+}
+
+/* 形态尺寸：整体缩小至 ~75%，避免遮挡头像与主视觉 */
+.bzbot__svg--robot {
+  width: 72px;
+  height: 88px;
+}
+
+.bzbot__svg--ball {
+  width: 90px;
+  height: 99px;
+}
+
+.bzbot__stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  /* 待机漂浮 */
+  animation: bzbotBob 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 10px 18px rgba(30, 50, 90, 0.28));
+}
+
+@keyframes bzbotBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.bzbot__svg {
+  display: block;
+}
+
+/* ===== 嘴巴口型：仅弹出心情文字时开口说话 ===== */
+.bzbot__mouth {
+  opacity: 0.9;
+  /* 以自身包围盒中心为缩放原点：闭合细缝 ↔ 张开椭圆 */
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bzbot__mouth--talk {
+  opacity: 1;
+  animation: bzbotTalk 0.32s ease-in-out infinite;
+}
+
+@keyframes bzbotTalk {
+  0%,
+  100% {
+    /* 闭合细缝（ry 0.5） */
+    transform: scaleY(1);
+  }
+  50% {
+    /* 张口说话（ry ≈ 2.5），循环开合模拟连续口型 */
+    transform: scaleY(5);
+  }
+}
+
+/* 变形动画：旋转收缩 → 弹出 */
+.bzbot--leaving .bzbot__stage {
+  animation: bzbotMorph 0.7s cubic-bezier(0.55, 0, 0.3, 1) forwards;
+}
+
+@keyframes bzbotMorph {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  55% {
+    transform: rotate(200deg) scale(0.34);
+    opacity: 0.55;
+  }
+  80% {
+    transform: rotate(320deg) scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* 心情气泡：落于机器人右侧空白区（白底 + 深色描边 + 圆角 + 尖角尾巴，尾巴指向机器人） */
+.bzbot__bubble {
+  position: absolute;
+  left: calc(100% + var(--size-12));
+  top: 50%;
+  /* 层级高于悬停提示，避免被覆盖 */
+  z-index: 20;
+  max-width: 240px;
+  padding: var(--size-8) var(--size-12);
+  border-radius: var(--radius-md);
+  background: var(--surface, #ffffff);
+  border: 1.5px solid var(--title, #1d1d1f);
+  color: var(--main-text, #1a1a1c);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: var(--lh-20);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.12));
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  /* 尖角尾巴 · 描边层：与气泡描边同色，形成完整轮廓 */
+  &::before {
+    content: '';
+    position: absolute;
+    /* 尾巴底边贴合气泡左侧描边外沿（-0.75px = 1.5px 描边的一半），避免接缝 */
+    left: -12.75px;
+    top: 50%;
+    margin-top: -9px;
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-right: var(--size-12) solid var(--title, #1d1d1f);
+  }
+
+  /* 尖角尾巴 · 填充层：内缩 2px 形成黑色轮廓线 */
+  &::after {
+    content: '';
+    position: absolute;
+    left: -10.75px;
+    top: 50%;
+    margin-top: -7px;
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: var(--size-10) solid var(--surface, #ffffff);
+  }
+}
+
+.bzbot-bubble-enter-active,
+.bzbot-bubble-leave-active {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.bzbot-bubble-enter-from,
+.bzbot-bubble-leave-to {
+  opacity: 0;
+  transform: translateY(-50%) translateX(6px);
+}
+
+/* 气泡出现时收起悬停提示，避免两层浮层同时压在机器人上方 */
+.bzbot--mood .bzbot__hint {
+  opacity: 0;
+}
+
+/* ===== 窄屏回退：右侧空间不足时，气泡回到机器人上方（尾巴朝下指向机器人） ===== */
+@media (max-width: 900px) {
+  .bzbot__bubble {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + var(--size-10));
+    max-width: 210px;
+    transform: translateX(-50%);
+
+    &::before {
+      left: var(--size-16);
+      top: auto;
+      bottom: -12.75px;
+      margin-top: 0;
+      border-top: var(--size-12) solid var(--title, #1d1d1f);
+      border-right: 9px solid transparent;
+      border-left: 9px solid transparent;
+      border-bottom: 0;
+    }
+
+    &::after {
+      left: 18px;
+      top: auto;
+      bottom: -10.75px;
+      margin-top: 0;
+      border-top: var(--size-10) solid var(--surface, #ffffff);
+      border-right: 7px solid transparent;
+      border-left: 7px solid transparent;
+      border-bottom: 0;
+    }
+  }
+
+  .bzbot-bubble-enter-from,
+  .bzbot-bubble-leave-to {
+    transform: translateX(-50%) translateY(4px);
+  }
+}
+
+/* 悬停操作提示 */
+.bzbot__hint {
+  position: absolute;
+  /* 提示置于机器人上方（头像右下空白区），不与姓名 / 职业标签行重叠 */
+  bottom: calc(100% + var(--size-8));
+  left: 50%;
+  z-index: 2;
+  padding: 2px var(--size-10);
+  border-radius: var(--radius-pill);
+  background: rgba(20, 20, 24, 0.78);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--fs-10);
+  line-height: var(--lh-18);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) translateY(2px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+/* 触摸端文案：双击变形 */
+.bzbot__hint-touch {
+  display: none;
+}
+
+/* 仅在指针设备（hover 能力）下展示悬停提示，触摸端常显会遮挡正文 */
+@media (hover: hover) {
+  .bzbot:hover .bzbot__hint {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (hover: none) {
+  .bzbot__hint-hover {
+    display: none;
+  }
+
+  .bzbot__hint-touch {
+    display: inline;
+  }
+}

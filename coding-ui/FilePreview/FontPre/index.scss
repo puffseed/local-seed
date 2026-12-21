@@ -1,0 +1,69 @@
+
+.senro-font-preview {
+  min-width: 0;
+}
+
+.senro-font-preview__samples {
+  height: 100%;
+  overflow: auto;
+  padding: var(--size-24);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--title);
+  word-break: break-all;
+}
+
+.senro-font-preview__samples--loading {
+  opacity: 0.55;
+}
+
+.senro-font-preview__line {
+  margin: 0 0 var(--size-16);
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+.senro-font-preview__line--xl {
+  font-size: clamp(28px, 4.5vw, 44px);
+}
+
+.senro-font-preview__line--md {
+  font-size: var(--fs-20);
+}
+
+.senro-font-preview__line--sm {
+  font-size: var(--fs-16);
+  color: var(--secondary-text);
+}
+
+.senro-font-preview__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-12);
+  height: 100%;
+  padding: var(--size-32) var(--size-24);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.senro-font-preview__retry {
+  padding: var(--size-6) var(--size-16);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--title);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+
+  &:hover {
+    border-color: var(--primary-border);
+    background: var(--primary-bg);
+    color: var(--primary);
+  }
+}

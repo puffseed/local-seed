@@ -1,0 +1,57 @@
+
+.senro-qr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-16);
+  /* puffseed：遮罩层走主题 Token（--overlay），随外观体系统一维护 */
+  background: var(--overlay, rgba(0, 0, 0, 0.45));
+}
+
+.senro-qr-overlay__panel {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.senro-qr-overlay__close {
+  position: absolute;
+  top: var(--size-8);
+  right: var(--size-8);
+  z-index: 1;
+}
+
+.senro-qr-overlay__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--size-16);
+}
+
+/* 二维码预览区固定 1:1 */
+.senro-qr-overlay__image {
+  --senro-qr-size: min(280px, calc(100vw - 64px));
+
+  display: block;
+  flex-shrink: 0;
+  width: var(--senro-qr-size);
+  height: var(--senro-qr-size);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius-sm);
+}
+
+.senro-qr-overlay__tip {
+  margin: var(--size-12) 0 0;
+  color: var(--main-text);
+  font-size: var(--fs-14);
+  line-height: var(--lh-22);
+  text-align: center;
+}

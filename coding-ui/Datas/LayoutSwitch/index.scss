@@ -1,0 +1,54 @@
+
+.senro-layout-switch {
+  /* puffseed：移动 / 平板不展示；≥1025 网页端 / 大屏才显示 */
+  display: none;
+  align-items: center;
+  gap: var(--size-4);
+  padding: var(--size-4);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+
+  @media (min-width: 1025px) {
+    display: inline-flex;
+  }
+}
+
+.senro-layout-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--secondary-text);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    color: var(--title);
+    background: var(--surface);
+  }
+
+  &--active {
+    color: var(--primary);
+    background: var(--surface);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: var(--border-1);
+  }
+
+  svg {
+    display: block;
+    width: var(--size-16);
+    height: var(--size-16);
+  }
+}

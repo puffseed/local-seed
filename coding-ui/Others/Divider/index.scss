@@ -1,0 +1,48 @@
+.senro-divider {
+  &--horizontal {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: var(--size-16, 16px) 0;
+    border: 0;
+    height: 1px;
+    background: var(--border, #e4e4e7);
+
+    &.senro-divider--with-text {
+      height: auto;
+      background: transparent;
+
+      &::before,
+      &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border, #e4e4e7);
+      }
+    }
+  }
+
+  &--content-left::before {
+    flex: 0 0 5% !important;
+  }
+
+  &--content-right::after {
+    flex: 0 0 5% !important;
+  }
+
+  &__text {
+    padding: 0 var(--size-12, 12px);
+    font-size: var(--fs-12, 12px);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  &--vertical {
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    margin: 0 var(--size-8, 8px);
+    background: var(--border, #e4e4e7);
+    vertical-align: middle;
+  }
+}

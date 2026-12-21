@@ -1,0 +1,167 @@
+
+/* 全屏磨砂玻璃遮罩：液态玻璃 Token 与页头质感统一，盖住页头（z-index 100） */
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  animation: intro-layer-in 0.25s ease both;
+
+  /* 退场：整体淡出 + 轻微放大，内容从磨砂模糊中逐渐清晰呈现 */
+  &.is-leaving {
+    animation: intro-layer-out 0.7s var(--ease-apple) forwards;
+    /* 淡出期间不再拦截交互，避免最后 0.7s 的点击落空 */
+    pointer-events: none;
+  }
+}
+
+/* 演示舞台：品牌方块 + 站名 + slogan 垂直居中排列 */
+.site-intro__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-24);
+}
+
+/* 品牌方块：页头 LOGO 同构放大版，缩放弹入 */
+.site-intro__logo {
+  box-sizing: border-box;
+  width: var(--size-48);
+  height: var(--size-48);
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-weight: 600;
+  font-size: var(--fs-16);
+  letter-spacing: 0.04em;
+  padding-left: 0.04em;
+  box-shadow: var(--shadow-md);
+  animation: intro-logo-pop 0.55s var(--ease-apple) 0.15s both;
+}
+
+/* 站名 SVG：宽度自适应，移动端按视口收缩 */
+.site-intro__name {
+  width: min(72vw, 320px);
+  display: block;
+}
+
+/* 站名文本：描边勾勒 → 填充渐显（两段动画按时间线接力） */
+.site-intro__name-text {
+  font-family: var(--font-sans);
+  font-size: var(--fs-68);
+  font-weight: 600;
+  fill: transparent;
+  stroke: var(--title);
+  stroke-width: 1.5;
+  /* 描边长度兜底：不小于单字轮廓周长，确保起笔前完全不可见 */
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation:
+    intro-name-stroke 1.5s var(--ease-apple) 0.45s forwards,
+    intro-name-fill 0.7s ease 1.75s forwards;
+}
+
+/* slogan：小字号宽字距灰字，上浮淡入 */
+.site-intro__slogan {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  color: var(--secondary-text);
+  white-space: nowrap;
+  animation: intro-slogan-rise 0.6s var(--ease-out) 2s both;
+}
+
+/* ===== 关键帧 ===== */
+
+/* 遮罩淡入 */
+@keyframes intro-layer-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 遮罩淡出：轻微放大制造「推近后揭开」的层次感 */
+@keyframes intro-layer-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* 品牌方块弹入：缩小态 + 下移起跳，Apple 缓动自然回弹 */
+@keyframes intro-logo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 站名描边勾勒：dashoffset 归零，笔画从无到有完整生长 */
+@keyframes intro-name-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 站名填充渐显：描边完成后填色接管，描边归零保持干净字形 */
+@keyframes intro-name-fill {
+  to {
+    fill: var(--title);
+    stroke-width: 0;
+  }
+}
+
+/* slogan 上浮淡入 */
+@keyframes intro-slogan-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 减弱动态效果：动画全部关闭，仅保留状态切换（组件层已提前移除，此处为兜底） */
+@media (prefers-reduced-motion: reduce) {
+  .site-intro,
+  .site-intro__logo,
+  .site-intro__name-text,
+  .site-intro__slogan {
+    animation: none !important;
+  }
+}
+
+/* 移动端：站名字号收缩，slogan 字距收窄 */
+@media (max-width: 640px) {
+  .site-intro__stage {
+    gap: var(--size-16);
+  }
+
+  .site-intro__slogan {
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+  }
+}

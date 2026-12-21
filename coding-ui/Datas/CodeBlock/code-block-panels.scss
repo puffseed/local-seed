@@ -1,0 +1,222 @@
+/* CodeBlock Teleport 浮层（挂 body，非 scoped） */
+/* puffseed：Teleport 浮层挂 body，需非 scoped 样式；仍用 senro-code-block 前缀隔离 */
+.senro-code-block__panel {
+  max-height: min(320px, 60vh);
+  padding: var(--size-6);
+  overflow: auto;
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--main-text);
+}
+
+.senro-code-block__panel--lang {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  /* puffseed：约 7 行选项（搜索栏 + Plain Text…Bash）；超出列表内滚动 */
+  max-height: min(274px, 42vh);
+  padding: var(--size-6);
+  overflow: hidden;
+}
+
+.senro-code-block__lang-search {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--size-6);
+  height: var(--size-32);
+  margin-bottom: var(--size-6);
+  padding: 0 var(--size-8);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+
+.senro-code-block__lang-search-icon {
+  flex-shrink: 0;
+  color: var(--secondary-text);
+}
+
+.senro-code-block__lang-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--title);
+  font-family: inherit;
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  outline: none;
+
+  &::placeholder {
+    color: var(--secondary-text);
+  }
+
+  /* 隐藏部分浏览器 search 清除按钮的多余样式冲突 */
+  &::-webkit-search-decoration,
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+}
+
+.senro-code-block__lang-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.senro-code-block__lang-empty {
+  margin: 0;
+  padding: var(--size-12) var(--size-8);
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: center;
+}
+
+.senro-code-block__panel--more {
+  min-width: 220px;
+  max-height: none;
+  padding: var(--size-4);
+}
+
+.senro-code-block__panel--sub {
+  min-width: 132px;
+  max-height: none;
+}
+
+.senro-code-block__option,
+.senro-code-block__menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-6);
+  width: 100%;
+  min-height: var(--size-32);
+  padding: var(--size-6) var(--size-8);
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--main-text);
+  font-family: inherit;
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-apple), color var(--dur-fast) var(--ease-apple);
+}
+
+.senro-code-block__option:hover,
+.senro-code-block__menu-item:hover {
+  background: var(--hover);
+  color: var(--primary);
+}
+
+.senro-code-block__option.is-active {
+  color: var(--primary);
+}
+
+.senro-code-block__option:focus-visible,
+.senro-code-block__menu-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.senro-code-block__check {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-16);
+  height: var(--size-16);
+  color: var(--primary);
+}
+
+.senro-code-block__lang-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.senro-code-block__lang-hl {
+  flex-shrink: 0;
+  height: var(--size-18);
+  padding: 0 var(--size-6);
+  border-radius: var(--radius-pill);
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: var(--size-18);
+}
+
+.senro-code-block__menu-item {
+  justify-content: space-between;
+}
+
+.senro-code-block__menu-item--toggle {
+  cursor: default;
+
+  &:hover {
+    background: transparent;
+    color: var(--main-text);
+  }
+}
+
+.senro-code-block__menu-sep {
+  height: var(--border-1);
+  margin: var(--size-4) 0;
+  background: var(--border);
+}
+
+.senro-code-block__kbd {
+  color: var(--secondary-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+}
+
+.senro-code-block__switch {
+  position: relative;
+  width: var(--size-36);
+  height: var(--size-20);
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-apple);
+
+  &::after {
+    content: '';
+    position: absolute;
+    /* 开关滑块内边距：档位外 2px，贴轨道 */
+    top: 2px;
+    left: 2px;
+    width: var(--size-16);
+    height: var(--size-16);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--dur-fast) var(--ease-apple);
+  }
+
+  &.is-on {
+    background: var(--success);
+
+    &::after {
+      transform: translateX(var(--size-16));
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}

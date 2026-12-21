@@ -1,0 +1,73 @@
+
+/* 遮罩：毛玻璃强聚焦（验证场景） */
+.senro-captcha-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-16);
+  /* puffseed：毛玻璃轻遮罩走主题 Token（--overlay-thin），随外观体系统一维护 */
+  background: var(--overlay-thin, rgba(0, 0, 0, 0.24));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* 卡片：白色面板 + 大圆角 + 发丝描边 + 扩散柔和阴影 */
+.senro-captcha-dialog__modal {
+  position: relative;
+  max-width: 100%;
+  border: var(--border-1) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 右上角关闭按钮：悬浮于内容区 */
+.senro-captcha-dialog__close {
+  position: absolute;
+  top: var(--size-12);
+  right: var(--size-12);
+  z-index: 1;
+}
+
+/* 主体：统一内边距，标题右上留出关闭按钮空间 */
+.senro-captcha-dialog__body {
+  padding: var(--size-20);
+}
+
+.senro-captcha-dialog__title {
+  margin: 0 var(--size-30) var(--size-12) 0;
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: var(--lh-24);
+  color: var(--title);
+}
+
+/* 遮罩淡入淡出 + 卡片轻微缩放 */
+.senro-captcha-dialog-fade-enter-active,
+.senro-captcha-dialog-fade-leave-active {
+  transition: opacity 0.25s ease;
+
+  .senro-captcha-dialog__modal {
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+}
+
+.senro-captcha-dialog-fade-enter-from,
+.senro-captcha-dialog-fade-leave-to {
+  opacity: 0;
+
+  .senro-captcha-dialog__modal {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+/* 移动端：遮罩内边距收紧 */
+@media (max-width: 640px) {
+  .senro-captcha-dialog {
+    padding: var(--size-12);
+  }
+}

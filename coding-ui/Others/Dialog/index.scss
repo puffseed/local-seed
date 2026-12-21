@@ -1,0 +1,158 @@
+
+/* 遮罩（Teleport 至 body，fixed 居中；层级经 zIndex prop 按档位注入） */
+.senro-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-16);
+  /* puffseed：遮罩层走主题 Token（--overlay），随外观体系统一联动 */
+  background: var(--overlay, rgba(0, 0, 0, 0.45));
+
+  /* 毛玻璃遮罩（强聚焦场景） */
+  &--blur {
+    background: rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+}
+
+/* 弹窗主体 */
+.senro-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(480px, 100%);
+  max-width: 100%;
+  /* 高度受视口约束：内容超长时由内容区内部滚动，弹窗不被裁切 */
+  max-height: calc(100vh - var(--size-32));
+  border: var(--border-1) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  /* 浮层比卡片高一档表面色，深色外观下与页面底色区分更明显 */
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+
+  /* 毛玻璃卡片背景 */
+  &--glass {
+    /*
+     * 跨浏览器兼容（Chrome vs Edge）：
+     *  - 外层 overlay 已提供 backdrop-filter: blur(12px)，页面内容已被充分虚化
+     *  - 此处不再重复加弹窗自身的 backdrop-filter，否则 Chrome 在「嵌套 blur + color-mix(var)」
+     *    场景下合成层采样出错，整张卡片会变成灰色（Edge 因为合成管线差异则正常）
+     *  - 背景统一使用 --glass-bg-strong：规避 Chrome 解析 color-mix() 内 CSS 变量产生错误颜色的问题
+     */
+    background: var(--glass-bg-strong);
+    border: var(--border-1) solid var(--glass-border);
+  }
+}
+
+/* 页头：标题左 + 可选居中插槽 + 关闭右 */
+.senro-dialog__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-12);
+  flex-shrink: 0;
+  padding: var(--size-16) var(--size-20);
+  border-bottom: var(--line);
+}
+
+/* 页头居中插槽：绝对居中，不挤占左右标题与关闭按钮 */
+.senro-dialog__head-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  max-width: calc(100% - 220px);
+  transform: translate(-50%, -50%);
+}
+
+.senro-dialog__head-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: var(--size-8);
+  min-width: 0;
+}
+
+.senro-dialog__title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: var(--lh-24);
+  color: var(--title);
+}
+
+.senro-dialog__close {
+  flex-shrink: 0;
+}
+
+/* 无页头时：关闭按钮悬浮在内容区右上角 */
+.senro-dialog__close--floating {
+  position: absolute;
+  top: var(--size-12);
+  right: var(--size-12);
+  z-index: 1;
+}
+
+/* 关闭禁用态：关闭小图标置灰 + 禁用光标（上传 / 保存进行中防中断） */
+.senro-dialog--close-disabled {
+  .senro-dialog__close {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+/* 主要内容区：默认四边 16px 内边距；按内容撑开，不抢占剩余高度
+   （避免 max-height 场景下 flex:1 把弹窗撑满视口、底部留白）；内容超高时允许收缩并由内部滚动消化 */
+.senro-dialog__body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--size-16);
+}
+
+/* 页脚：功能操作区 */
+.senro-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--size-8);
+  flex-shrink: 0;
+  padding: var(--size-12) var(--size-16);
+  border-top: var(--line);
+}
+
+/* 移动端：遮罩内边距收紧，弹窗贴近全屏但仍保留安全边距 */
+@media (max-width: 640px) {
+  .senro-dialog-overlay {
+    padding: var(--size-12);
+  }
+
+  .senro-dialog {
+    max-height: calc(100vh - var(--size-24));
+  }
+}
+
+/* 遮罩淡入淡出 + 卡片轻微缩放 */
+.senro-dialog-fade-enter-active,
+.senro-dialog-fade-leave-active {
+  transition: opacity 0.25s ease;
+
+  .senro-dialog {
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+}
+
+.senro-dialog-fade-enter-from,
+.senro-dialog-fade-leave-to {
+  opacity: 0;
+
+  .senro-dialog {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}

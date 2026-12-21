@@ -1,0 +1,137 @@
+
+.senro-audio-player {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-12);
+  max-width: 280px;
+  padding: var(--size-10) var(--size-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-secondary);
+  color: var(--main-text);
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.senro-audio-player__media {
+  display: none;
+}
+
+.senro-audio-player__play {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-30);
+  height: var(--size-30);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--dur-fast) ease,
+    transform var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+    transform: scale(1.08);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--primary-active);
+    transform: scale(0.96);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.senro-audio-player__wave {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: var(--size-30);
+  overflow: hidden;
+}
+
+.senro-audio-player__bar {
+  flex: 0 0 auto;
+  width: 3px;
+  height: calc(var(--size-30) * var(--senro-bar-h, 0.5));
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--secondary-text) 45%, transparent);
+  transform-origin: center;
+}
+
+.senro-audio-player__bar:nth-child(4) {
+  background: var(--primary);
+}
+
+.senro-audio-player--playing .senro-audio-player__bar {
+  animation: senro-audio-bar 1s ease-in-out infinite;
+}
+
+.senro-audio-player--playing .senro-audio-player__bar:nth-child(2n) {
+  animation-delay: 0.15s;
+}
+
+.senro-audio-player--playing .senro-audio-player__bar:nth-child(3n) {
+  animation-delay: 0.3s;
+}
+
+@keyframes senro-audio-bar {
+  0%,
+  100% {
+    transform: scaleY(0.7);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleY(1.15);
+    opacity: 1;
+  }
+}
+
+.senro-audio-player__time {
+  flex-shrink: 0;
+  min-width: 2.5em;
+  padding-right: var(--size-4);
+  color: var(--secondary-text);
+  font-size: var(--fs-12);
+  line-height: var(--lh-20);
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senro-audio-player__play {
+    transition: background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+
+  .senro-audio-player--playing .senro-audio-player__bar {
+    animation: none;
+  }
+}
