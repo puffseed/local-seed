@@ -7,7 +7,7 @@
   - 时效函数经 `@/coding-ui` 或目录 barrel 导出
 
   ========== 使用示例 ==========
-  <SeedLoading v-if="loading" site-name="LocalSeed" />
+  <SeedLoading v-if="loading" />
   <SeedLoading type="dots" local />
   <SeedLoading type="wifi" text="Searching" />
 -->
@@ -35,7 +35,7 @@ const props = withDefaults(
   }>(),
   {
     type: 'brand',
-    siteName: '',
+    siteName: '普菲森德',
     text: '加载中',
     local: false,
   },

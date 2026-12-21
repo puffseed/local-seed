@@ -1,0 +1,31 @@
+version: 1
+
+# CNB → GitHub 组织仓库镜像同步（GitHub 为只读镜像，严禁在 GitHub 侧直接改码）
+# 密钥经密钥仓库 puffseed/secrets 的 github-sync.yml 注入（GITHUB_USER / GITHUB_TOKEN）
+# GitHub 仓库：https://github.com/puffseed/local-seed（Fine-grained PAT：Contents Read and write）
+
+# 1、main 分支推送自动同步
+main:
+  push:
+    - name: sync-to-github-main
+      script: |
+        git config --global user.name "bozaichun"
+        git config --global user.email "chenchunbo.email@163.com"
+        # http header 注入 token，不把 token 写进远程地址，防止泄露
+        git config --global http.https://github.com.extraHeader "Authorization: Bearer ${GITHUB_TOKEN}"
+        git remote add gh-target "https://github.com/puffseed/local-seed.git" || true
+        git push gh-target "HEAD:main"
+      imports:
+        - "puffseed/secrets/-/blob/main/github-sync.yml"
+
+# 2、tag 推送同步（版本标签）
+tag_push:
+  - name: sync-tags-to-github
+    script: |
+      git config --global user.name "bozaichun"
+      git config --global user.email "chenchunbo.email@163.com"
+      git config --global http.https://github.com.extraHeader "Authorization: Bearer ${GITHUB_TOKEN}"
+      git remote add gh-target "https://github.com/puffseed/local-seed.git" || true
+      git push gh-target --tags
+    imports:
+      - "puffseed/secrets/-/blob/main/github-sync.yml"
