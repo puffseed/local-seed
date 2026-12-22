@@ -140,14 +140,15 @@ const workEntries = computed(() => {
 <style lang="scss" scoped>
 .ls-workspace {
   position: relative;
-  min-height: 100vh;
+  /* 文档级滚动被 Reset 禁用：100vh 列布局，滚动由 __body 内滚承担 */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--main-text);
 
   &__header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
+    flex: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -155,7 +156,6 @@ const workEntries = computed(() => {
     flex-wrap: wrap;
     padding: var(--size-12) var(--size-24);
     background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
   }
 
@@ -176,6 +176,9 @@ const workEntries = computed(() => {
   }
 
   &__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     padding: var(--size-24);
   }
 

@@ -346,6 +346,9 @@ importers:
       '@local-seed/types':
         specifier: workspace:*
         version: link:../types
+      coding-kit:
+        specifier: https://npm.cnb.cool/puffseed/ai-coding-kit/-/packages/coding-kit/-/coding-kit-0.3.1.tgz
+        version: https://npm.cnb.cool/puffseed/ai-coding-kit/-/packages/coding-kit/-/coding-kit-0.3.1.tgz(sass@1.109.0)(vue@3.5.48(typescript@5.6.3))
     devDependencies:
       typescript:
         specifier: ~5.6.3

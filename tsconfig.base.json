@@ -12,6 +12,11 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "coding-kit/coding-ui/Basics/Logo/index.vue": ["./shims/coding-kit-components.d.ts"],
+      "coding-kit/coding-ui/Others/Appearances/AppearanceThemeDialog.vue": ["./shims/coding-kit-components.d.ts"]
+    }
   }
 }

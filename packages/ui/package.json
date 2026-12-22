@@ -13,7 +13,8 @@
   "dependencies": {
     "@local-seed/composables": "workspace:*",
     "@local-seed/core": "workspace:*",
-    "@local-seed/types": "workspace:*"
+    "@local-seed/types": "workspace:*",
+    "coding-kit": "https://npm.cnb.cool/puffseed/ai-coding-kit/-/packages/coding-kit/-/coding-kit-0.3.1.tgz"
   },
   "peerDependencies": {
     "vue": "^3.5.0",

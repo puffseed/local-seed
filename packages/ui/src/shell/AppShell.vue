@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useCapabilities, useRuntimeStore } from '@local-seed/composables'
+import SeedLogo from 'coding-kit/coding-ui/Basics/Logo/index.vue'
+import { useCapabilities } from '@local-seed/composables'
 
 defineOptions({ name: 'LocalSeedAppShell' })
 
@@ -11,7 +12,6 @@ const props = defineProps<{
 
 const route = useRoute()
 const router = useRouter()
-const store = useRuntimeStore()
 const { showLocalInference, showLocalFs } = useCapabilities()
 
 const navItems = computed(() => {
@@ -42,8 +42,7 @@ function handleNav(path: string) {
   <div class="ls-shell">
     <aside v-if="showSide" class="ls-shell__side">
       <div class="ls-shell__brand">
-        <strong>{{ props.appName }}</strong>
-        <span>{{ store.runtime }} · {{ store.capabilities?.keyVault ?? '…' }}</span>
+        <SeedLogo mode="fancy" :text="props.appName" :size="24" />
       </div>
       <nav class="ls-shell__nav">
         <button
@@ -58,7 +57,7 @@ function handleNav(path: string) {
         </button>
       </nav>
     </aside>
-    <main class="ls-shell__main">
+    <main class="ls-shell__main" :class="{ 'ls-shell__main--bleed': !showSide }">
       <slot />
     </main>
   </div>
@@ -84,13 +83,8 @@ function handleNav(path: string) {
   &__brand {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--size-4);
-
-    strong {
-      color: var(--title);
-      font-size: var(--fs-16);
-      line-height: var(--lh-24);
-    }
 
     span {
       color: var(--secondary-text);
@@ -127,6 +121,11 @@ function handleNav(path: string) {
     flex: 1;
     min-width: 0;
     padding: var(--size-20);
+
+    /* 首页等全出血落地页（无侧边栏）：去掉壳层内边距，交给页面自身布局 */
+    &--bleed {
+      padding: 0;
+    }
   }
 }
 </style>
