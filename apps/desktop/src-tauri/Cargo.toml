@@ -1,0 +1,26 @@
+[package]
+name = "local-seed-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "LocalSeed Tauri 2 desktop shell"
+
+[lib]
+name = "local_seed_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+local-seed-types = { workspace = true }
+local-seed-provider = { workspace = true }
+local-seed-inference = { workspace = true }
+local-seed-store = { workspace = true }
+local-seed-vault = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2", features = [] }
+tokio = { workspace = true }
+uuid = { workspace = true }

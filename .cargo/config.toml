@@ -1,0 +1,10 @@
+# 注：crates.io 镜像请在开发者本机全局 ~/.cargo/config.toml 配置（如 rsproxy），
+# 仓库内不配镜像，避免与全局配置冲突（source 重复定义会直接报错）；
+# CI / 其他机器默认走 crates.io。
+
+# ── 方案四：客户端开发态加速链接 ──────────────────────────────
+# Windows MSVC：默认 link.exe 慢，换 rust-lld（rustup 自带，无需额外安装）
+# 仅影响链接速度，产物不变；发布构建不受影响
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld"
+

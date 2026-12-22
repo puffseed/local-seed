@@ -1,0 +1,11 @@
+[package]
+name = "local-seed-types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "LocalSeed domain types and error codes"
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }

@@ -1,0 +1,11 @@
+[package]
+name = "local-seed-rag"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "RAG parse/chunk/retrieve pipeline (v0.5)"
+
+[dependencies]
+local-seed-types = { workspace = true }
+serde = { workspace = true }

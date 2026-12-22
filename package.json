@@ -1,0 +1,26 @@
+{
+  "name": "local-seed",
+  "private": true,
+  "version": "0.1.0",
+  "description": "LocalSeed · 普菲森德开源 AI 应用底座",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "pnpm dev:web",
+    "dev:desktop": "pnpm --filter @local-seed/desktop tauri:dev",
+    "dev:web": "pnpm --filter @local-seed/web dev",
+    "dev:gateway": "cargo run -p gateway",
+    "build:web": "pnpm --filter @local-seed/web build",
+    "typecheck": "pnpm -r --filter \"./packages/**\" --filter \"./apps/desktop\" --filter \"./apps/web\" typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "pnpm typecheck",
+    "db:migrate": "cargo run -p local-seed-store --bin migrate"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "jsdom": "^25.0.1",
+    "vitest": "^2.1.8"
+  }
+}

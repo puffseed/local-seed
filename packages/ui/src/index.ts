@@ -1,0 +1,6 @@
+export { default as AppShell } from './shell/AppShell.vue'
+export { default as ChatPane } from './chat/ChatPane.vue'
+export { default as ProviderPane } from './provider/ProviderPane.vue'
+export { default as PlaceholderPane } from './common/PlaceholderPane.vue'
+export { default as HomePage } from './home/HomePage.vue'
+export { default as WorkspacePage } from './workspace/WorkspacePage.vue'

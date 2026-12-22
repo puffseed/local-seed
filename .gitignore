@@ -1,0 +1,17 @@
+node_modules
+dist
+*.local
+.env
+.env.*
+!.env.example
+target
+apps/desktop/src-tauri/gen
+apps/desktop/src-tauri/target
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+Thumbs.db
+coverage
+playwright-report
+test-results

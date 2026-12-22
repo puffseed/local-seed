@@ -1,0 +1,9 @@
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--main-text);
+  font-family: var(--font-sans, 'Segoe UI', 'PingFang SC', sans-serif);
+}

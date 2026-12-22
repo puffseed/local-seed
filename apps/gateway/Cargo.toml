@@ -1,0 +1,21 @@
+[package]
+name = "gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "LocalSeed web key relay gateway"
+
+[dependencies]
+local-seed-types = { workspace = true }
+local-seed-provider = { workspace = true }
+axum = { version = "0.7", features = ["macros"] }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["fmt"] }
+uuid = { workspace = true }
+futures-util = "0.3"
+tokio-stream = "0.1"

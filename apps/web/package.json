@@ -1,0 +1,27 @@
+{
+  "name": "@local-seed/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@local-seed/core": "workspace:*",
+    "@local-seed/sdk": "workspace:*",
+    "coding-kit": "https://npm.cnb.cool/puffseed/ai-coding-kit/-/packages/coding-kit/-/coding-kit-0.3.1.tgz",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "sass": "^1.79.5",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.6",
+    "vue-tsc": "^2.2.0"
+  }
+}

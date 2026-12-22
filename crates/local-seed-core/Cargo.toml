@@ -1,0 +1,15 @@
+[package]
+name = "local-seed-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Facade crate re-exporting LocalSeed Rust modules"
+
+[dependencies]
+local-seed-types = { workspace = true }
+local-seed-provider = { workspace = true }
+local-seed-inference = { workspace = true }
+local-seed-rag = { workspace = true }
+local-seed-store = { workspace = true }
+local-seed-vault = { workspace = true }

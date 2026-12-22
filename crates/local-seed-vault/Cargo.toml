@@ -1,0 +1,13 @@
+[package]
+name = "local-seed-vault"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "OS credential vault; never returns plaintext keys to the frontend"
+
+[dependencies]
+local-seed-types = { workspace = true }
+thiserror = { workspace = true }
+keyring = "3"
+zeroize = "1"
