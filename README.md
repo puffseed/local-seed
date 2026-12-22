@@ -50,8 +50,7 @@ local-seed/                        # pnpm workspace + Cargo workspace 并列的 
 │
 ├─ docs/                           # PRD / 技术设计 / 开发态指南 / 环境安装教程
 ├─ .cargo/config.toml              # rust-lld 链接加速（dev 态）；镜像在开发者本机全局配置
-├─ .github/workflows/ci.yml        # CI：typecheck → test → web 构建断言（产物禁含 @tauri-apps/api）+ cargo test
-├─ .cnb.yml                        # CNB → GitHub 镜像同步流水线
+├─ .cnb.yml                        # CNB → GitHub 镜像同步流水线（GitHub Actions CI 待项目成熟后引入）
 ├─ package.json                    # 根脚本：dev / dev:desktop / dev:web / dev:gateway / typecheck / test / db:migrate
 ├─ pnpm-workspace.yaml             # pnpm 包清单 + 构建脚本放行（coding-kit 等）
 ├─ Cargo.toml                      # cargo workspace 根（dev profile 已做开发态加速）
@@ -74,7 +73,7 @@ L3 业务内核只依赖 `Transport` 接口：桌面端走 `TauriTransport`（in
 
 1. 前端**不直连**厂商 API（一律经 Transport）
 2. 前端**不持有**明文密钥（桌面端在 OS 凭据库，IPC 无任何「读明文 Key」命令；Web 端在 Gateway 加密落库）
-3. 本地模型 / 文件能力由**运行时探测**决定，Web 端不渲染、不打包（CI 断言产物无 `@tauri-apps/api`）
+3. 本地模型 / 文件能力由**运行时探测**决定，Web 端不渲染、不打包
 4. Rust `commands` 层只做校验与转发，业务在 `services`
 
 ## ✅ 已拍板的默认选型
