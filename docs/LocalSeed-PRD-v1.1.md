@@ -520,7 +520,7 @@ LocalSeed/
     }
   },
   "app": {
-    "windows": [{ "title": "LocalSeed", "width": 1360, "height": 900, "minWidth": 1080, "minHeight": 720 }],
+    "windows": [{ "title": "LocalSeed", "width": 1080, "height": 720, "minWidth": 1080, "minHeight": 720 }],
     "security": { "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data: blob:; style-src 'self' 'unsafe-inline'" }
   }
 }
