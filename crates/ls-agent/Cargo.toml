@@ -1,0 +1,13 @@
+[package]
+name = "ls-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "LocalSeed 工具、围栏与插件协议"
+
+[dependencies]
+ls-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

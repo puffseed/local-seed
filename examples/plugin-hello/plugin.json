@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "com.localseed.plugin.hello",
+  "name": "Hello 插件",
+  "version": "0.1.0",
+  "api_version": "1.0",
+  "kind": "sidecar",
+  "description": "最小可运行插件示例：注册 2 个工具（回显、字数统计），带一个插件 UI 页面。",
+  "entry": {
+    "command": "python3",
+    "args": ["server.py", "--port", "{port}", "--token", "{token}"],
+    "cwd": ".",
+    "health": "http://127.0.0.1:{port}/health",
+    "startup_timeout_ms": 8000
+  },
+  "permissions": ["chat:invoke"],
+  "tools": "tools.json",
+  "ui": {
+    "type": "iframe",
+    "entry": "ui/index.html",
+    "title": "Hello 插件"
+  },
+  "models": [],
+  "data_dir": true
+}

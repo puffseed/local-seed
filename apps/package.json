@@ -1,0 +1,40 @@
+{
+  "name": "@localseed/desktop",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": "24.19.0",
+    "pnpm": "12.23.0"
+  },
+  "scripts": {
+    "predev": "node ../scripts/check-toolchain.mjs",
+    "prebuild": "node ../scripts/check-toolchain.mjs",
+    "pretypecheck": "node ../scripts/check-toolchain.mjs",
+    "pretauri": "node ../scripts/check-toolchain.mjs",
+    "dev": "vite",
+    "build": "vue-tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@localseed/sdk-ts": "workspace:*",
+    "@localseed/shared-types": "workspace:*",
+    "@tauri-apps/api": "^2.9.6",
+    "@tauri-apps/plugin-dialog": "^2.4.0",
+    "@tauri-apps/plugin-opener": "^2.5.0",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.6",
+    "@types/node": "^22.10.0",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "sass": "^1.83.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6",
+    "vue-tsc": "^2.2.0"
+  }
+}

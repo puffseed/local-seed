@@ -3,7 +3,7 @@
 > 读者：第一次在 Windows 上编译 `local-seed` 桌面端 / Gateway 的普通开发者。  
 > 目标：按本文从第 0 步做到第 6 步，就能在本机跑通 Rust 编译。  
 > 覆盖：**MSVC C++ Build Tools**、**winget 安装 rustup**、**镜像安装 Rust 1.100 工具链**。  
-> 版本：项目要求 Rust **1.82+**；仓库跟随 `stable`，本文按实测 **Rust 1.100** 编写。
+> 版本：项目要求 Rust **1.100.1**；仓库通过 `rust-toolchain.toml` 固定该版本。
 
 只跑网页端 `pnpm dev:web` 时，可以不装下面这些。只要执行 `cargo ...`、`pnpm dev:desktop`、`pnpm dev:gateway`，就必须装齐。
 
@@ -34,8 +34,8 @@
 | 权限 | 安装 MSVC 时需要管理员 |
 | 磁盘空闲 | 至少 10 GB（MSVC 大约 6–8 GB） |
 | 网络 | 能访问 winget、微软下载站；国内建议同时准备 rustup 镜像 |
-| Node.js | 22 或更高 |
-| pnpm | 10 或更高 |
+| Node.js | 必须是 24.19.0 |
+| pnpm | 必须是 12.23.0 |
 
 ### 0.3 怎么打开 PowerShell
 
@@ -64,16 +64,16 @@ pnpm -v
 | 命令 | 成功时大概会看到 |
 |---|---|
 | `winget --version` | `v1.x.x` 这类版本号 |
-| `node -v` | `v22.x.x` 或更高 |
-| `pnpm -v` | `10.x.x` 或更高 |
+| `node -v` | `v24.19.0` |
+| `pnpm -v` | `12.23.0` |
 
 失败时：
 
 | 现象 | 处理 |
 |---|---|
 | `winget` 不是内部或外部命令 | 打开 Microsoft Store，安装或更新 **应用安装程序（App Installer）**，然后重开 PowerShell |
-| `node` 不是内部或外部命令 | 先安装 Node.js 22+：https://nodejs.org/ ，安装时勾选加入 PATH |
-| `pnpm` 不是内部或外部命令 | 执行 `npm install -g pnpm`，然后重开 PowerShell |
+| `node` 不是内部或外部命令 | 先安装 Node.js 24.19.0：https://nodejs.org/ ，安装时勾选加入 PATH |
+| `pnpm` 不是内部或外部命令 | 执行 `npm install -g pnpm@12.23.0`，然后重开 PowerShell |
 
 ### 0.5 确认 WebView2（桌面窗口需要）
 
@@ -251,8 +251,8 @@ rustc 1.100.x
 版本号可以略有不同，但必须同时满足：
 
 - 三条命令都能输出版本号
-- `rustc` 版本不低于 `1.82`
-- 当前文档按 `1.100` 验收时，看到 `1.100` 即可
+- `rustc` 版本必须是 `1.100.1`
+- 看到 `rustc 1.100.1` 即可
 
 ### 2.3 如果提示找不到 rustup / cargo / rustc
 
@@ -406,7 +406,7 @@ rustup default stable
 - `error: missing manifest in toolchain`
 - `rustc` 不是内部或外部命令
 - `rustc.exe` 大小为 0
-- `rustc --version` 低于 1.82
+- `rustc --version` 不是 1.100.1
 
 在 3.1 那个已经设置镜像的窗口里执行：
 
@@ -422,7 +422,7 @@ rustup default stable
 stable-x86_64-pc-windows-msvc installed - rustc 1.100.1
 ```
 
-版本号末尾的小版本可以不同，但必须是 `1.100` 或更新的 `stable`，且不能低于 `1.82`。
+版本号必须是 `1.100.1`。
 
 ### 3.4 验证工具链
 
@@ -437,7 +437,7 @@ cargo --version
 成功标准：
 
 1. `rustup show` 里能看到 `stable-x86_64-pc-windows-msvc`
-2. `rustc --version` 输出 `rustc 1.100.` 开头，或至少 `1.82` 以上
+2. `rustc --version` 输出 `rustc 1.100.1`
 3. `cargo --version` 能输出 cargo 版本
 4. 不再出现 `missing manifest`
 
@@ -449,7 +449,7 @@ rustc --version
 cargo --version
 ```
 
-因为仓库里有 `rust-toolchain.toml`，这里应继续使用 `stable`。
+因为仓库里有 `rust-toolchain.toml`，这里应使用固定的 `1.100.1`。
 
 ### 3.5 把镜像设成长期有效（推荐）
 
@@ -518,7 +518,7 @@ cargo --version
 rustup show
 ```
 
-通过标准：三条都成功，且 `rustc` ≥ 1.82。按本文验收时应看到 `1.100`。
+通过标准：三条都成功，且 `rustc` 为 `1.100.1`。
 
 ### 4.2 验收 MSVC
 
@@ -590,14 +590,14 @@ pnpm dev:desktop
 做完一项就勾一项：
 
 - [ ] 能打开 PowerShell，并成功执行 `winget --version`
-- [ ] 已安装 Node 22+ 和 pnpm 10+
+- [ ] 已安装 Node.js 24.19.0 和 pnpm 12.23.0
 - [ ] WebView2 已安装
 - [ ] 已用管理员身份装好 MSVC Build Tools
 - [ ] `vswhere` 能输出 Build Tools 路径
 - [ ] MSVC 目录下能看到版本号文件夹
 - [ ] 如安装程序要求重启，已经重启
 - [ ] `rustup` / `cargo` / `rustc` 都能输出版本号
-- [ ] `rustc --version` ≥ 1.82，当前环境为 1.100
+- [ ] `rustc --version` 必须是 1.100.1
 - [ ] 如曾安装中断，已用 rsproxy 镜像重装 `stable`
 - [ ] `pnpm test` 通过
 - [ ] `cargo test --workspace --exclude local-seed-desktop` 通过
@@ -666,7 +666,7 @@ transfer too slow
 
 ```
 <你的仓库路径>\local-seed\target
-<你的仓库路径>\local-seed\apps\desktop\src-tauri\target
+<你的仓库路径>\local-seed\apps\src-tauri\target
 ```
 
 ### 6.8 桌面窗口打不开，但网页端正常
@@ -679,7 +679,7 @@ transfer too slow
 
 | 文件 | 作用 |
 |---|---|
-| [`../rust-toolchain.toml`](../rust-toolchain.toml) | 仓库使用 `stable` 工具链 |
+| [`../rust-toolchain.toml`](../rust-toolchain.toml) | 仓库固定使用 Rust `1.100.1` |
 | [`../.cargo/config.toml`](../.cargo/config.toml) | 本仓库的 crates.io 镜像 |
 | [`../README.md`](../README.md) | 项目启动命令 |
 | [`TECH_DESIGN.md`](./TECH_DESIGN.md) | 技术栈与构建说明 |

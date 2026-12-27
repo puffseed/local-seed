@@ -1,39 +1,45 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/local-seed-types",
-  "crates/local-seed-provider",
-  "crates/local-seed-inference",
-  "crates/local-seed-rag",
-  "crates/local-seed-store",
-  "crates/local-seed-vault",
-  "crates/local-seed-core",
-  "apps/desktop/src-tauri",
-  "apps/gateway",
+  "crates/ls-core",
+  "crates/ls-store",
+  "crates/ls-rag",
+  "crates/ls-agent",
+  "crates/ls-gateway",
+  "apps/src-tauri",
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 license = "Apache-2.0"
-rust-version = "1.82"
+rust-version = "1.100.1"
 
 [workspace.dependencies]
-local-seed-types = { path = "crates/local-seed-types" }
-local-seed-provider = { path = "crates/local-seed-provider" }
-local-seed-inference = { path = "crates/local-seed-inference" }
-local-seed-rag = { path = "crates/local-seed-rag" }
-local-seed-store = { path = "crates/local-seed-store" }
-local-seed-vault = { path = "crates/local-seed-vault" }
-# local-seed-core（门面 crate）仅为 workspace 成员，当前无成员以 workspace 依赖方式引用；
-# 待生态应用/CLI 消费时再加回本表（否则 cargo 报 unused workspace dependency 警告）。
+ls-core = { path = "crates/ls-core" }
+ls-store = { path = "crates/ls-store" }
+ls-rag = { path = "crates/ls-rag" }
+ls-agent = { path = "crates/ls-agent" }
+ls-gateway = { path = "crates/ls-gateway" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "net", "io-util"] }
-async-trait = "0.1"
-uuid = { version = "1", features = ["v4", "serde"] }
+anyhow = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "net", "io-util", "fs", "process"] }
 tracing = "0.1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+ulid = { version = "1", features = ["serde"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+hex = "0.4"
+dirs = "5"
+rand = "0.8"
+axum = { version = "0.8", features = ["multipart"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+sysinfo = "0.33"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+futures-util = "0.3"
 
 [profile.release]
 strip = true
@@ -41,16 +47,11 @@ lto = "fat"
 codegen-units = 1
 opt-level = "z"
 
-# ── 方案四：开发态加速 ──
-# dev：关掉 debuginfo 压缩之外的开销、并行 codegen units 拉满，缩短重编译时间
-# （仅 dev 生效，release 体积优化配置不受影响）
 [profile.dev]
 codegen-units = 256
 incremental = true
-# 行号级调试信息即可支撑断点调试，链接体积/时间大幅下降
 debug = "line-tables-only"
 
-# 依赖编译为低优化以省时间，workspace 自身代码保持 0 级快速编译
 [profile.dev.package."*"]
 opt-level = 0
 debug = false

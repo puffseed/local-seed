@@ -1,0 +1,32 @@
+[package]
+name = "ls-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "LocalSeed 本地 HTTP 网关（OpenAI 兼容层 + 原生扩展层）"
+
+[dependencies]
+ls-core.workspace = true
+ls-store.workspace = true
+ls-rag.workspace = true
+ls-agent.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+axum.workspace = true
+tower-http.workspace = true
+reqwest.workspace = true
+sysinfo.workspace = true
+sha2.workspace = true
+hex.workspace = true
+zip.workspace = true
+rand.workspace = true
+rusqlite.workspace = true
+futures-util.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

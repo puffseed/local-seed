@@ -1,24 +1,24 @@
-# 🤝 贡献指南
+# 贡献指南
 
-LocalSeed 是普菲森德开源 AI 应用底座。提交前请确认改动落在底座能力内，而不是上层业务。
+LocalSeed 是本机离线 AI 应用底座。提交前请确认改动落在底座能力内。
 
-## 🧭 开发
+## 开发
 
-Windows 先按 [docs/Windows开发环境安装教程.md](docs/Windows开发环境安装教程.md) 装好 MSVC、rustup 与 Rust 工具链。
+必须使用固定工具链：Node.js `24.19.0`、pnpm `12.23.0`、Rust `1.100.1`。详见根目录 [开发说明.md](开发说明.md)。
 
 ```bash
 pnpm i
-pnpm test
-pnpm dev:web
-pnpm dev:desktop
-pnpm dev:gateway
+pnpm sidecars
+pnpm dev:tauri
 ```
 
-## 🧱 硬约束
+## 硬约束
 
-1. 前端不直连厂商 API
-2. 前端不持有明文密钥
-3. 本地能力由运行时探测决定
-4. Rust commands 只做校验与转发
+1. UI 与第三方走同一套本地 HTTP，不直连模型
+2. IPC 只做宿主能力
+3. `crates/*` 不依赖 Tauri
+4. 网关只监听 `127.0.0.1`
+5. 默认禁网，出网必须经策略放行并审计
+6. 只使用 pnpm，不混用 npm / yarn
 
-大改动请先开 RFC / Issue。
+接口以 `docs/localseed-api-v1.yaml` 为准。

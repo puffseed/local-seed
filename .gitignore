@@ -1,17 +1,43 @@
-node_modules
-dist
-*.local
-.env
-.env.*
-!.env.example
-target
-apps/desktop/src-tauri/gen
-apps/desktop/src-tauri/target
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 前端构建产物
+dist/
+apps/dist/
+packages/*/dist/
+
+# Rust / Tauri
+target/
+**/target/
+apps/src-tauri/gen/
+
+# sidecar 二进制（体积大，由 scripts/fetch-sidecars.* 拉取）
+apps/src-tauri/binaries/*
+!apps/src-tauri/binaries/.gitkeep
+
+# 本地数据与模型
+*.gguf
+*.safetensors
+models/
+localseed-data/
 *.db
 *.db-wal
 *.db-shm
+
+# 系统
 .DS_Store
 Thumbs.db
-coverage
-playwright-report
-test-results
+*.log
+.env
+.env.local
+*.local
+
+# 插件打包产物
+*.lsplugin
+*.lspkg
+
+# 临时解压
+_extract_scaffold/
+_extract_plugin/
+_keep/

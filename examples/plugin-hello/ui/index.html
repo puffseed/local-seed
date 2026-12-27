@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hello 插件</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fff;
+        --fg: #1b1f26;
+        --sub: #5b6472;
+        --border: #e3e6eb;
+        --brand: #3d7eff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171c;
+          --fg: #e8ebf0;
+          --sub: #a3adbb;
+          --border: #2c333d;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      h1 { font-size: 14px; margin: 0 0 4px; }
+      p.sub { margin: 0 0 16px; color: var(--sub); font-size: 12px; }
+      textarea {
+        width: 100%;
+        min-height: 96px;
+        padding: 10px;
+        color: inherit;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font: inherit;
+        resize: vertical;
+      }
+      .row { display: flex; gap: 8px; margin-top: 12px; }
+      button {
+        padding: 6px 14px;
+        font: inherit;
+        color: #fff;
+        background: var(--brand);
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button.ghost { color: inherit; background: transparent; border: 1px solid var(--border); }
+      pre {
+        margin-top: 12px;
+        padding: 10px;
+        min-height: 48px;
+        background: color-mix(in srgb, var(--fg) 5%, transparent);
+        border-radius: 8px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .err { color: #d94a4a; }
+    </style>
+  </head>
+  <body>
+    <h1>Hello 插件</h1>
+    <p class="sub">演示：插件 UI 通过宿主注入的 __LOCALSEED__ 调本地网关</p>
+
+    <textarea id="text">LocalSeed 是本机离线 AI 应用底座。</textarea>
+
+    <div class="row">
+      <button id="count">统计字数（调底座工具）</button>
+      <button id="echo" class="ghost">回显</button>
+    </div>
+
+    <pre id="out">等待操作…</pre>
+
+    <script>
+      // 宿主在加载插件 UI 时注入：
+      //   { pluginId, baseUrl, token, theme }
+      const host = window.__LOCALSEED__ || {};
+
+      const out = document.getElementById('out');
+      const textEl = document.getElementById('text');
+
+      function show(value, isError = false) {
+        out.className = isError ? 'err' : '';
+        out.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+      }
+
+      async function callTool(name, args) {
+        if (!host.baseUrl || !host.token) {
+          show('未注入 __LOCALSEED__：请在 LocalSeed 中打开本插件，而不是直接用浏览器打开。', true);
+          return;
+        }
+        show('调用中…');
+        try {
+          const res = await fetch(`${host.baseUrl}/api/v1/tools/${name}/invoke`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${host.token}`,
+            },
+            body: JSON.stringify({ args }),
+          });
+          const body = await res.json();
+
+          // 202：需要人工审批
+          if (res.status === 202) {
+            show(`需要审批：approval_id=${body.data.approval_id}（请在主界面确认后重试）`);
+            return;
+          }
+          if (!res.ok || body.ok === false) {
+            show(`${body.error?.code ?? res.status}｜${body.error?.message ?? '调用失败'}\n${body.error?.hint ?? ''}`, true);
+            return;
+          }
+          show(body.data.result);
+        } catch (e) {
+          show(`请求异常：${e.message}`, true);
+        }
+      }
+
+      document.getElementById('count').addEventListener('click', () =>
+        callTool('hello.word_count', { text: textEl.value }),
+      );
+      document.getElementById('echo').addEventListener('click', () =>
+        callTool('hello.echo', { text: textEl.value }),
+      );
+    </script>
+  </body>
+</html>

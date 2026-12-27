@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "name": "hello.echo",
+      "title": "回显文本",
+      "description": "把传入的文本原样返回。用于验证插件注册与调用链路。",
+      "kind": "http",
+      "endpoint": {
+        "url": "http://127.0.0.1:{port}/tools/echo",
+        "method": "POST",
+        "timeout_ms": 5000
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "要回显的文本", "maxLength": 4000 }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "risk": "low",
+      "requires": [],
+      "approval": "never",
+      "max_output_bytes": 8192,
+      "returns": "text"
+    },
+    {
+      "name": "hello.word_count",
+      "title": "统计字数",
+      "description": "统计文本的字符数、按空白切分的词数，以及中文汉字数量。",
+      "kind": "http",
+      "endpoint": {
+        "url": "http://127.0.0.1:{port}/tools/word_count",
+        "method": "POST",
+        "timeout_ms": 5000
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "maxLength": 200000 }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "risk": "low",
+      "requires": [],
+      "approval": "never",
+      "max_output_bytes": 8192,
+      "returns": "json"
+    }
+  ]
+}

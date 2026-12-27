@@ -1,0 +1,4323 @@
+openapi: 3.1.0
+info:
+  title: LocalSeed Local API
+  version: 1.0.0
+  summary: 本机离线 AI 应用底座 API（OpenAI 兼容层 + 原生扩展层）
+  description: |
+    LocalSeed 桌面应用启动后在 127.0.0.1 的随机端口暴露两套 API：
+
+    - **A 面 `/v1/*`**：OpenAI 兼容层。字段语义与官方一致，不额外包裹。可直接使用 `openai` 官方 SDK，
+      把 `base_url` 指向 `http://127.0.0.1:{port}/v1` 即可。
+    - **B 面 `/api/v1/*`**：原生扩展层。统一 `{ ok, data, trace_id }` 包裹，失败返回 `{ ok:false, error }`，
+      错误码形如 `LS-2002`。
+
+    **认证**：除 `GET /api/v1/system/health` 外，所有请求必须携带
+    `Authorization: Bearer <token>`。`token` 与端口写入发现文件 `runtime.json`
+    （Windows `%APPDATA%\\LocalSeed\\runtime.json`；macOS `~/Library/Application Support/LocalSeed/runtime.json`；
+    Linux `~/.local/share/LocalSeed/runtime.json`），文件权限 0600。
+
+    **流式**：`text/event-stream`。事件名固定集合
+    `start | delta | reasoning_delta | citation | tool_call | tool_result | approval_required | progress | usage | end | error`。
+    结束必须发 `end` 或 `error`；空闲 15s 发心跳注释 `: ping`。
+
+    **取消**：客户端断开连接即取消；Agent 运行用 `POST /api/v1/runs/{run_id}/cancel`；
+    长任务用 `POST /api/v1/jobs/{job_id}/cancel`。
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+  contact:
+    name: LocalSeed
+    url: https://github.com/localseed/localseed
+
+servers:
+  - url: http://127.0.0.1:51789
+    description: 动态端口，实际值见 runtime.json 的 base_url
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: system
+    description: 健康检查、能力协商、指标
+  - name: models
+    description: 模型库：导入、下载、加载、量化、删除
+  - name: engines
+    description: 推理运行时（sidecar）管理
+  - name: routing
+    description: 模型别名与路由规则
+  - name: jobs
+    description: 长任务（下载/量化/索引/训练）
+  - name: runtime
+    description: GPU 加速包等可选运行时组件
+  - name: storage
+    description: 存储状态与向量后端迁移
+  - name: collections
+    description: 知识库与检索
+  - name: documents
+    description: 文档解析与分块
+  - name: sessions
+    description: 会话与消息
+  - name: memory
+    description: 长期记忆
+  - name: prompts
+    description: 提示词模板
+  - name: agents
+    description: Agent 定义与运行
+  - name: runs
+    description: Agent 运行实例、审批、轨迹
+  - name: tools
+    description: 工具注册与调用
+  - name: media
+    description: ASR / TTS / 视觉 / 文生图
+  - name: finetune
+    description: 数据集与 LoRA 微调
+  - name: security
+    description: 策略、审计、审批、回收区
+  - name: plugins
+    description: 行业垂直插件
+  - name: files
+    description: 文件上传与预览
+  - name: settings
+    description: 全局设置
+  - name: events
+    description: 全局事件流
+  - name: openai
+    description: OpenAI 兼容层
+paths:
+
+  # ───────────────────────── system ─────────────────────────
+  /api/v1/system/health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: 健康检查（无需认证）
+      security: []
+      responses:
+        '200':
+          description: 服务就绪
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthEnvelope' }
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/system/info:
+    get:
+      tags: [system]
+      operationId: getSystemInfo
+      summary: 应用与构建信息
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemInfoEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/system/capabilities:
+    get:
+      tags: [system]
+      operationId: getCapabilities
+      summary: 能力协商（硬件、特性开关、限制）
+      description: |
+        前端与插件据此决定"能显示什么"。缺失的 feature 应隐藏入口并给安装引导，而不是报错。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CapabilitiesEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/system/metrics:
+    get:
+      tags: [system]
+      operationId: getMetrics
+      summary: 运行时指标（CPU/内存/显存/队列/生成速度）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MetricsEnvelope' }
+
+  # ───────────────────────── models ─────────────────────────
+  /api/v1/models:
+    get:
+      tags: [models]
+      operationId: listModels
+      summary: 模型列表
+      parameters:
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/ModelType' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ModelStatus' }
+        - name: q
+          in: query
+          description: 按名称/别名模糊搜索
+          schema: { type: string }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelListEnvelope' }
+
+  /api/v1/models/import:
+    post:
+      tags: [models]
+      operationId: importModel
+      summary: 从本地路径导入模型
+      description: 默认 `mode=link`（仅登记原路径，大文件零拷贝）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModelImportRequest' }
+      responses:
+        '201':
+          description: 已导入
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelEnvelope' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/models/download:
+    post:
+      tags: [models]
+      operationId: downloadModel
+      summary: 从白名单主机下载模型文件（异步任务）
+      description: 默认仅允许 127.0.0.1、局域网私网地址与用户添加的白名单主机。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModelDownloadRequest' }
+      responses:
+        '202':
+          description: 任务已排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '507': { $ref: '#/components/responses/InsufficientStorage' }
+
+  /api/v1/models/{model_id}:
+    parameters:
+      - $ref: '#/components/parameters/ModelId'
+    get:
+      tags: [models]
+      operationId: getModel
+      summary: 模型详情
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [models]
+      operationId: deleteModel
+      summary: 移除模型（可选删除文件）
+      parameters:
+        - name: purge
+          in: query
+          description: true 时同时删除磁盘文件
+          schema: { type: boolean, default: false }
+      responses:
+        '204': { description: 已移除 }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/models/{model_id}/load:
+    parameters:
+      - $ref: '#/components/parameters/ModelId'
+    post:
+      tags: [models]
+      operationId: loadModel
+      summary: 加载模型到内存/显存
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModelLoadRequest' }
+      responses:
+        '200':
+          description: 加载成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelLoadResultEnvelope' }
+        '507': { $ref: '#/components/responses/InsufficientStorage' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /api/v1/models/{model_id}/unload:
+    parameters:
+      - $ref: '#/components/parameters/ModelId'
+    post:
+      tags: [models]
+      operationId: unloadModel
+      summary: 卸载模型
+      responses:
+        '204': { description: 已卸载 }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/models/{model_id}/quantize:
+    parameters:
+      - $ref: '#/components/parameters/ModelId'
+    post:
+      tags: [models]
+      operationId: quantizeModel
+      summary: 量化转换（异步任务）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target]
+              properties:
+                target:
+                  type: string
+                  description: 目标量化类型
+                  enum: [q4_0, q4_k_m, q5_k_m, q6_k, q8_0, f16]
+                output_dir: { type: [string, 'null'] }
+      responses:
+        '202':
+          description: 任务已排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+
+  /api/v1/models/{model_id}/files:
+    parameters:
+      - $ref: '#/components/parameters/ModelId'
+    get:
+      tags: [models]
+      operationId: listModelFiles
+      summary: 模型关联的文件清单
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name: { type: string }
+                            role: { type: string, enum: [weights, mmproj, tokenizer, config] }
+                            size_bytes: { type: integer }
+                            sha256: { type: string }
+
+  # ───────────────────────── engines ─────────────────────────
+  /api/v1/engines:
+    get:
+      tags: [engines]
+      operationId: listEngines
+      summary: 运行时列表与状态
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EngineListEnvelope' }
+
+  /api/v1/engines/{name}/start:
+    parameters:
+      - $ref: '#/components/parameters/EngineName'
+    post:
+      tags: [engines]
+      operationId: startEngine
+      summary: 启动运行时
+      responses:
+        '202': { description: 启动中 }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/engines/{name}/stop:
+    parameters:
+      - $ref: '#/components/parameters/EngineName'
+    post:
+      tags: [engines]
+      operationId: stopEngine
+      summary: 停止运行时
+      responses:
+        '204': { description: 已停止 }
+
+  /api/v1/engines/{name}/restart:
+    parameters:
+      - $ref: '#/components/parameters/EngineName'
+    post:
+      tags: [engines]
+      operationId: restartEngine
+      summary: 重启运行时（自愈排障）
+      responses:
+        '202': { description: 重启中 }
+
+  /api/v1/engines/{name}/logs:
+    parameters:
+      - $ref: '#/components/parameters/EngineName'
+    get:
+      tags: [engines]
+      operationId: getEngineLogs
+      summary: 运行时日志（尾部 N 行）
+      parameters:
+        - name: tail
+          in: query
+          schema: { type: integer, default: 200, maximum: 5000 }
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema: { type: string }
+
+  # ───────────────────────── routing ─────────────────────────
+  /api/v1/routing:
+    get:
+      tags: [routing]
+      operationId: getRouting
+      summary: 路由配置与别名表
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoutingEnvelope' }
+    put:
+      tags: [routing]
+      operationId: putRouting
+      summary: 整体替换路由配置（乐观锁）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Routing' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoutingEnvelope' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/routing/aliases:
+    put:
+      tags: [routing]
+      operationId: putAliases
+      summary: 更新模型别名
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: { type: string }
+              example:
+                chat-fast: mdl_01J9F8A2
+                embed-default: mdl_01J9F9B
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoutingEnvelope' }
+
+  # ───────────────────────── jobs ─────────────────────────
+  /api/v1/jobs:
+    get:
+      tags: [jobs]
+      operationId: listJobs
+      summary: 任务列表
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/JobStatus' }
+        - name: kind
+          in: query
+          schema: { $ref: '#/components/schemas/JobKind' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobListEnvelope' }
+
+  /api/v1/jobs/{job_id}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [jobs]
+      operationId: getJob
+      summary: 任务详情
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/jobs/{job_id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [jobs]
+      operationId: cancelJob
+      summary: 取消任务
+      responses:
+        '200':
+          description: 已请求取消
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobEnvelope' }
+
+  /api/v1/jobs/{job_id}/retry:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [jobs]
+      operationId: retryJob
+      summary: 重试任务
+      responses:
+        '202':
+          description: 已重新排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobEnvelope' }
+
+  /api/v1/jobs/{job_id}/logs:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [jobs]
+      operationId: streamJobLogs
+      summary: 任务日志（SSE 追加流）
+      responses:
+        '200':
+          description: SSE 流
+          content:
+            text/event-stream:
+              schema: { type: string }
+
+  # ───────────────────────── runtime packages ─────────────────────────
+  /api/v1/runtime/packages:
+    get:
+      tags: [runtime]
+      operationId: listRuntimePackages
+      summary: 可选运行时组件（GPU 加速包等）清单与安装状态
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RuntimePackageListEnvelope' }
+
+  /api/v1/runtime/packages/{package_id}/install:
+    parameters:
+      - name: package_id
+        in: path
+        required: true
+        schema: { type: string, example: 'gpu-metal-aarch64' }
+    post:
+      tags: [runtime]
+      operationId: installRuntimePackage
+      summary: 安装运行时组件（在线下载或本地离线包）
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source:
+                  type: string
+                  enum: [online, local]
+                  default: online
+                local_path:
+                  type: [string, 'null']
+                  description: source=local 时的 .lspkg 绝对路径
+      responses:
+        '202':
+          description: 安装任务已排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/v1/runtime/packages/{package_id}:
+    parameters:
+      - name: package_id
+        in: path
+        required: true
+        schema: { type: string, example: 'gpu-cuda-x64' }
+    delete:
+      tags: [runtime]
+      operationId: uninstallRuntimePackage
+      summary: 卸载运行时组件（若为 active backend，先回退 CPU 并重启引擎）
+      responses:
+        '204': { description: 已卸载 }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ───────────────────────── storage ─────────────────────────
+  /api/v1/storage/status:
+    get:
+      tags: [storage]
+      operationId: getStorageStatus
+      summary: 存储概览（向量后端、数据量、切换阈值）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StorageEnvelope' }
+
+  /api/v1/storage/migrate:
+    post:
+      tags: [storage]
+      operationId: migrateStorage
+      summary: 迁移向量后端（sqlite-vec ↔ qdrant）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [backend]
+              properties:
+                backend: { type: string, enum: [sqlite_vec, qdrant] }
+                collection_ids:
+                  type: array
+                  description: 空数组表示全部
+                  items: { type: string }
+                verify_after: { type: boolean, default: true }
+      responses:
+        '202':
+          description: 迁移任务已排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ───────────────────────── collections ─────────────────────────
+  /api/v1/collections:
+    get:
+      tags: [collections]
+      operationId: listCollections
+      summary: 知识库列表
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionListEnvelope' }
+    post:
+      tags: [collections]
+      operationId: createCollection
+      summary: 创建知识库
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CollectionCreate' }
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionEnvelope' }
+
+  /api/v1/collections/{collection_id}:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+    get:
+      tags: [collections]
+      operationId: getCollection
+      summary: 知识库详情
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [collections]
+      operationId: updateCollection
+      summary: 更新配置（切分/检索参数）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CollectionCreate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionEnvelope' }
+    delete:
+      tags: [collections]
+      operationId: deleteCollection
+      summary: 删除知识库（含索引）
+      responses:
+        '204': { description: 已删除 }
+
+  /api/v1/collections/{collection_id}/stats:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+    get:
+      tags: [collections]
+      operationId: getCollectionStats
+      summary: 知识库统计（文档数/分块数/向量后端/体积）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      collection_id: { type: string }
+                      documents: { type: integer }
+                      chunks: { type: integer }
+                      vectors: { type: integer }
+                      backend: { type: string, enum: [sqlite_vec, qdrant] }
+                      size_bytes: { type: integer }
+                      last_indexed_at: { type: [string, 'null'], format: date-time }
+
+  /api/v1/collections/{collection_id}/documents:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+    get:
+      tags: [collections]
+      operationId: listDocuments
+      summary: 文档列表
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/DocumentStatus' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentListEnvelope' }
+    post:
+      tags: [collections]
+      operationId: addDocuments
+      summary: 导入文档（本地路径批量，或 multipart 上传）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentIngestRequest' }
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items: { type: string, format: binary }
+                relative_paths:
+                  type: array
+                  items: { type: string }
+      responses:
+        '202':
+          description: 已接受，返回任务
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestAcceptedEnvelope' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+
+  /api/v1/collections/{collection_id}/documents/{doc_id}:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+      - name: doc_id
+        in: path
+        required: true
+        schema: { type: string }
+    delete:
+      tags: [collections]
+      operationId: deleteDocument
+      summary: 删除文档并清理索引
+      responses:
+        '204': { description: 已删除 }
+
+  /api/v1/collections/{collection_id}/search:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+    post:
+      tags: [collections]
+      operationId: searchCollection
+      summary: 检索（向量 / 关键词 / 混合 + 可选重排）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SearchRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchEnvelope' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/collections/{collection_id}/chat:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+    post:
+      tags: [collections]
+      operationId: chatWithCollection
+      summary: RAG 对话（SSE 流）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RagChatRequest' }
+      responses:
+        '200':
+          description: SSE 流（start → citation* → delta* → usage → end）
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/collections/{collection_id}/reindex:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+    post:
+      tags: [collections]
+      operationId: reindexCollection
+      summary: 重建索引（可指定文档范围）
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                doc_ids:
+                  type: array
+                  items: { type: string }
+      responses:
+        '202':
+          description: 已排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+
+  /api/v1/collections/{collection_id}/export:
+    parameters:
+      - $ref: '#/components/parameters/CollectionId'
+    get:
+      tags: [collections]
+      operationId: exportCollection
+      summary: 导出知识库（源文档 + chunk 文本 + 配置，**不含向量**）
+      description: |
+        向量可由嵌入模型确定性重建，导出向量会让备份膨胀 5–10 倍且更换嵌入模型后失效，
+        因此导出内容不含向量。响应头 `X-LocalSeed-Export-Contains: documents,chunks,config`。
+      responses:
+        '200':
+          description: 导出包（zip）
+          headers:
+            X-LocalSeed-Export-Contains:
+              schema: { type: string }
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+
+  # ───────────────────────── documents ─────────────────────────
+  /api/v1/documents/parse:
+    post:
+      tags: [documents]
+      operationId: parseDocument
+      summary: 解析文档为结构化文本（不进入知识库）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+                format: { type: string, enum: [text, markdown, html], default: markdown }
+                ocr: { type: string, enum: [auto, always, never], default: auto }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParsedDocumentEnvelope' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+  /api/v1/documents/{doc_id}/chunks:
+    parameters:
+      - name: doc_id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [documents]
+      operationId: listChunks
+      summary: 文档分块列表（用于预览与人工修订）
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Chunk' }
+                      has_more: { type: boolean }
+                      next_cursor: { type: [string, 'null'] }
+
+  /api/v1/rerank:
+    post:
+      tags: [collections]
+      operationId: rerank
+      summary: 重排（Jina / Cohere 兼容字段）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query, documents]
+              properties:
+                query: { type: string }
+                documents:
+                  type: array
+                  items: { type: string }
+                top_n: { type: integer, minimum: 1 }
+                model: { type: string, default: rerank-default }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      results:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            index: { type: integer }
+                            score: { type: number }
+
+  # ───────────────────────── sessions ─────────────────────────
+  /api/v1/sessions:
+    get:
+      tags: [sessions]
+      operationId: listSessions
+      summary: 会话列表（含全文检索）
+      parameters:
+        - name: q
+          in: query
+          description: 检索标题与消息内容
+          schema: { type: string }
+        - name: archived
+          in: query
+          schema: { type: boolean, default: false }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionListEnvelope' }
+    post:
+      tags: [sessions]
+      operationId: createSession
+      summary: 创建会话
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionCreate' }
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionEnvelope' }
+
+  /api/v1/sessions/{session_id}:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [sessions]
+      operationId: getSession
+      summary: 会话详情
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [sessions]
+      operationId: updateSession
+      summary: 重命名/归档/改模型
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                archived: { type: boolean }
+                model: { type: string }
+                settings: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionEnvelope' }
+    delete:
+      tags: [sessions]
+      operationId: deleteSession
+      summary: 删除会话（软删 30 天）
+      responses:
+        '204': { description: 已删除 }
+
+  /api/v1/sessions/{session_id}/messages:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [sessions]
+      operationId: listMessages
+      summary: 消息列表
+      parameters:
+        - name: order
+          in: query
+          schema: { type: string, enum: [asc, desc], default: asc }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageListEnvelope' }
+    post:
+      tags: [sessions]
+      operationId: sendMessage
+      summary: 发送消息（SSE 流；stream=false 时返回同步 JSON）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendMessageRequest' }
+      responses:
+        '200':
+          description: |
+            `stream=true` 时返回 `text/event-stream`；`stream=false` 时返回完整消息 JSON。
+            事件：start / delta / reasoning_delta / citation / usage / end / error
+          content:
+            text/event-stream:
+              schema: { type: string }
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '507': { $ref: '#/components/responses/InsufficientStorage' }
+
+  /api/v1/sessions/{session_id}/messages/{message_id}/regenerate:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+      - $ref: '#/components/parameters/MessageId'
+    post:
+      tags: [sessions]
+      operationId: regenerateMessage
+      summary: 重新生成（可指定新参数，生成新分支）
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model: { type: string }
+                params: { $ref: '#/components/schemas/ChatParams' }
+                stream: { type: boolean, default: true }
+      responses:
+        '200':
+          description: SSE 流或完整消息
+          content:
+            text/event-stream:
+              schema: { type: string }
+
+  /api/v1/sessions/{session_id}/messages/{message_id}:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+      - $ref: '#/components/parameters/MessageId'
+    patch:
+      tags: [sessions]
+      operationId: editMessage
+      summary: 编辑消息内容（用于分支重发）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageEnvelope' }
+
+  /api/v1/sessions/{session_id}/export:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [sessions]
+      operationId: exportSession
+      summary: 导出会话（含引用与用量）
+      parameters:
+        - name: format
+          in: query
+          schema: { type: string, enum: [md, json], default: md }
+      responses:
+        '200':
+          description: 文件流
+          content:
+            text/markdown:
+              schema: { type: string }
+            application/json:
+              schema: { type: object }
+
+  # ───────────────────────── memory ─────────────────────────
+  /api/v1/memory/entries:
+    get:
+      tags: [memory]
+      operationId: listMemory
+      summary: 记忆列表/检索
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [fact, preference, entity] }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MemoryListEnvelope' }
+    post:
+      tags: [memory]
+      operationId: createMemory
+      summary: 写入记忆
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemoryCreate' }
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MemoryEnvelope' }
+
+  /api/v1/memory/entries/{entry_id}:
+    parameters:
+      - name: entry_id
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      tags: [memory]
+      operationId: updateMemory
+      summary: 修改记忆
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: { type: string }
+                confidence: { type: number }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MemoryEnvelope' }
+    delete:
+      tags: [memory]
+      operationId: deleteMemory
+      summary: 删除记忆
+      responses:
+        '204': { description: 已删除 }
+
+  /api/v1/memory/extract:
+    post:
+      tags: [memory]
+      operationId: extractMemory
+      summary: 从会话抽取候选记忆（不自动入库）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id]
+              properties:
+                session_id: { type: string }
+                message_ids:
+                  type: array
+                  items: { type: string }
+      responses:
+        '200':
+          description: 候选列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      candidates:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            kind: { type: string, enum: [fact, preference, entity] }
+                            text: { type: string }
+                            confidence: { type: number }
+                            source_message_id: { type: string }
+
+  # ───────────────────────── prompts ─────────────────────────
+  /api/v1/prompts:
+    get:
+      tags: [prompts]
+      operationId: listPrompts
+      summary: 提示词列表
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromptListEnvelope' }
+    post:
+      tags: [prompts]
+      operationId: createPrompt
+      summary: 新建提示词
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromptCreate' }
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromptEnvelope' }
+
+  /api/v1/prompts/import:
+    post:
+      tags: [prompts]
+      operationId: importPrompts
+      summary: 导入离线提示词包
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string, description: 目录或 .json 文件路径 }
+                overwrite: { type: boolean, default: false }
+      responses:
+        '202':
+          description: 已接受
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+
+  /api/v1/prompts/{prompt_id}:
+    parameters:
+      - $ref: '#/components/parameters/PromptId'
+    get:
+      tags: [prompts]
+      operationId: getPrompt
+      summary: 提示词详情（含版本历史）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromptEnvelope' }
+    patch:
+      tags: [prompts]
+      operationId: updatePrompt
+      summary: 更新（自动生成新版本）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromptCreate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromptEnvelope' }
+    delete:
+      tags: [prompts]
+      operationId: deletePrompt
+      summary: 删除提示词
+      responses:
+        '204': { description: 已删除 }
+
+  /api/v1/prompts/{prompt_id}/render:
+    parameters:
+      - $ref: '#/components/parameters/PromptId'
+    post:
+      tags: [prompts]
+      operationId: renderPrompt
+      summary: 变量填充渲染
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variables]
+              properties:
+                variables: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      rendered: { type: string }
+                      missing_variables:
+                        type: array
+                        items: { type: string }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+  /api/v1/prompts/{prompt_id}/export:
+    parameters:
+      - $ref: '#/components/parameters/PromptId'
+    get:
+      tags: [prompts]
+      operationId: exportPrompt
+      summary: 导出提示词
+      responses:
+        '200':
+          description: JSON 或 Markdown
+          content:
+            application/json:
+              schema: { type: object }
+
+  # ───────────────────────── agents ─────────────────────────
+  /api/v1/agents:
+    get:
+      tags: [agents]
+      operationId: listAgents
+      summary: Agent 列表
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentListEnvelope' }
+    post:
+      tags: [agents]
+      operationId: createAgent
+      summary: 创建 Agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgentCreate' }
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentEnvelope' }
+
+  /api/v1/agents/{agent_id}:
+    parameters:
+      - $ref: '#/components/parameters/AgentId'
+    get:
+      tags: [agents]
+      operationId: getAgent
+      summary: Agent 详情
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentEnvelope' }
+    patch:
+      tags: [agents]
+      operationId: updateAgent
+      summary: 更新 Agent（版本自增）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgentCreate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentEnvelope' }
+    delete:
+      tags: [agents]
+      operationId: deleteAgent
+      summary: 删除 Agent
+      responses:
+        '204': { description: 已删除 }
+
+  /api/v1/agents/{agent_id}/runs:
+    parameters:
+      - $ref: '#/components/parameters/AgentId'
+    post:
+      tags: [runs]
+      operationId: startRun
+      summary: 启动 Agent 运行（SSE 事件流）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartRunRequest' }
+      responses:
+        '200':
+          description: |
+            `stream=true` 返回 SSE（run_start / step_start / thinking / delta / tool_call /
+            approval_required / tool_result / citation / step_end / budget_exceeded / run_end / error）；
+            `stream=false` 返回 run 摘要，进度经 `GET /api/v1/runs/{run_id}` 轮询。
+          content:
+            text/event-stream:
+              schema: { type: string }
+            application/json:
+              schema: { $ref: '#/components/schemas/RunEnvelope' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+  # ───────────────────────── runs ─────────────────────────
+  /api/v1/runs:
+    get:
+      tags: [runs]
+      operationId: listRuns
+      summary: 运行实例列表
+      parameters:
+        - name: agent_id
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/RunStatus' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunListEnvelope' }
+
+  /api/v1/runs/{run_id}:
+    parameters:
+      - $ref: '#/components/parameters/RunId'
+    get:
+      tags: [runs]
+      operationId: getRun
+      summary: 运行详情（含步骤）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/runs/{run_id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/RunId'
+    post:
+      tags: [runs]
+      operationId: cancelRun
+      summary: 取消运行
+      responses:
+        '200':
+          description: 已请求取消
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunEnvelope' }
+
+  /api/v1/runs/{run_id}/approve:
+    parameters:
+      - $ref: '#/components/parameters/RunId'
+    post:
+      tags: [runs]
+      operationId: approveRun
+      summary: 对挂起的高风险工具调用做出决策
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_id, decision]
+              properties:
+                call_id: { type: string }
+                decision:
+                  type: string
+                  enum: [allow_once, allow_session, allow_always, deny]
+                note: { type: [string, 'null'] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/v1/runs/{run_id}/continue:
+    parameters:
+      - $ref: '#/components/parameters/RunId'
+    post:
+      tags: [runs]
+      operationId: continueRun
+      summary: 增加预算后从挂起点继续
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                budget_override:
+                  type: object
+                  properties:
+                    max_steps: { type: integer }
+                    max_seconds: { type: integer }
+                    max_tokens: { type: integer }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunEnvelope' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/runs/{run_id}/trace:
+    parameters:
+      - $ref: '#/components/parameters/RunId'
+    get:
+      tags: [runs]
+      operationId: exportRunTrace
+      summary: 导出完整轨迹（可回放）
+      parameters:
+        - name: format
+          in: query
+          schema: { type: string, enum: [json, md], default: json }
+      responses:
+        '200':
+          description: 轨迹文件
+          content:
+            application/json:
+              schema: { type: object }
+
+  # ───────────────────────── tools ─────────────────────────
+  /api/v1/tools:
+    get:
+      tags: [tools]
+      operationId: listTools
+      summary: 工具清单
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ToolListEnvelope' }
+    post:
+      tags: [tools]
+      operationId: registerTool
+      summary: 注册自定义工具（http / command / wasm）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ToolRegisterRequest' }
+      responses:
+        '201':
+          description: 已注册
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ToolEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/v1/tools/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: 工具名，如 `fs.read_text`
+        schema: { type: string }
+    get:
+      tags: [tools]
+      operationId: getTool
+      summary: 工具详情
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ToolEnvelope' }
+    patch:
+      tags: [tools]
+      operationId: updateTool
+      summary: 启用/禁用工具
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean }
+                approval: { type: string, enum: [never, first_time, always] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ToolEnvelope' }
+    delete:
+      tags: [tools]
+      operationId: deleteTool
+      summary: 注销自定义工具
+      responses:
+        '204': { description: 已注销 }
+
+  /api/v1/tools/{name}/invoke:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [tools]
+      operationId: invokeTool
+      summary: 直接调用工具（绕过 Agent，仍受围栏与审批约束）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [args]
+              properties:
+                args: { type: object, additionalProperties: true }
+                timeout_ms: { type: integer, default: 10000 }
+      responses:
+        '200':
+          description: 执行成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvokeEnvelope' }
+        '202':
+          description: 需要人工审批，返回 approval_id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      approval_id: { type: string }
+                      ttl_seconds: { type: integer }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+
+  # ───────────────────────── media ─────────────────────────
+  /api/v1/asr:
+    post:
+      tags: [media]
+      operationId: transcribe
+      summary: 语音转文字
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_id]
+              properties:
+                file_id: { type: string }
+                language: { type: string, default: auto }
+                timestamps: { type: boolean, default: true }
+                diarization: { type: boolean, default: false }
+                model: { type: string, default: asr-default }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AsrEnvelope' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+
+  /api/v1/tts:
+    post:
+      tags: [media]
+      operationId: synthesize
+      summary: 文字转语音
+      parameters:
+        - name: meta
+          in: query
+          description: '1 时返回 JSON（含 base64），否则直接返回音频字节'
+          schema: { type: integer, enum: [0, 1], default: 0 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 20000 }
+                voice: { type: string, default: zh_female_01 }
+                speed: { type: number, default: 1.0, minimum: 0.5, maximum: 2.0 }
+                format: { type: string, enum: [wav, mp3], default: wav }
+      responses:
+        '200':
+          description: 音频字节或 JSON
+          content:
+            audio/wav:
+              schema: { type: string, format: binary }
+            application/json:
+              schema: { type: object }
+
+  /api/v1/vision/describe:
+    post:
+      tags: [media]
+      operationId: describeImage
+      summary: 图像理解 / 截图解释 / 图表读数
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_id]
+              properties:
+                file_id: { type: string }
+                prompt: { type: string, default: '请描述这张图片的内容' }
+                detail: { type: string, enum: [low, high], default: high }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      text: { type: string }
+                      usage: { $ref: '#/components/schemas/Usage' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/vision/ocr:
+    post:
+      tags: [media]
+      operationId: ocrImage
+      summary: 图像文字识别（含版面坐标）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_id]
+              properties:
+                file_id: { type: string }
+                lang:
+                  type: array
+                  items: { type: string }
+                  default: [zh, en]
+                layout: { type: boolean, default: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OcrEnvelope' }
+
+  /api/v1/images/generate:
+    post:
+      tags: [media]
+      operationId: generateImage
+      summary: 文生图 / 图生图 / 局部重绘
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prompt]
+              properties:
+                prompt: { type: string }
+                negative_prompt: { type: string }
+                width: { type: integer, default: 1024, maximum: 2048 }
+                height: { type: integer, default: 1024, maximum: 2048 }
+                steps: { type: integer, default: 28, maximum: 100 }
+                cfg_scale: { type: number, default: 6.5 }
+                seed: { type: integer, default: -1 }
+                init_image_file_id: { type: [string, 'null'] }
+                mask_file_id: { type: [string, 'null'] }
+                strength: { type: number, default: 0.6 }
+                count: { type: integer, default: 1, maximum: 4 }
+      responses:
+        '200':
+          description: 生成结果（同步）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImageGenEnvelope' }
+        '202':
+          description: 硬件不足时转为异步任务
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+        '507': { $ref: '#/components/responses/InsufficientStorage' }
+
+  # ───────────────────────── finetune ─────────────────────────
+  /api/v1/datasets:
+    get:
+      tags: [finetune]
+      operationId: listDatasets
+      summary: 数据集列表
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Dataset' }
+    post:
+      tags: [finetune]
+      operationId: createDataset
+      summary: 导入数据集
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, path]
+              properties:
+                name: { type: string }
+                format: { type: string, enum: [alpaca, sharegpt, plain], default: alpaca }
+                path: { type: string }
+                field_map: { type: object, additionalProperties: { type: string } }
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data: { $ref: '#/components/schemas/Dataset' }
+
+  /api/v1/finetune/jobs:
+    post:
+      tags: [finetune]
+      operationId: createFinetuneJob
+      summary: 创建 LoRA 微调任务
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base_model_id, dataset_id]
+              properties:
+                base_model_id: { type: string }
+                dataset_id: { type: string }
+                method: { type: string, enum: [lora], default: lora }
+                backend: { type: string, enum: [llama.cpp, python], default: llama.cpp }
+                output_name: { type: string }
+                params:
+                  type: object
+                  properties:
+                    r: { type: integer, default: 16 }
+                    alpha: { type: integer, default: 32 }
+                    learning_rate: { type: number, default: 0.0002 }
+                    epochs: { type: integer, default: 3 }
+                    batch_size: { type: integer, default: 1 }
+                    grad_accum: { type: integer, default: 8 }
+                    max_seq_len: { type: integer, default: 2048 }
+      responses:
+        '202':
+          description: 已排队
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      job_id: { type: string }
+                      estimated_minutes: { type: integer }
+                      vram_estimate_mb: { type: integer }
+                      warnings:
+                        type: array
+                        items: { type: string }
+        '507': { $ref: '#/components/responses/InsufficientStorage' }
+
+  /api/v1/finetune/jobs/{job_id}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [finetune]
+      operationId: getFinetuneJob
+      summary: 训练任务详情与 loss 曲线
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobEnvelope' }
+
+  /api/v1/finetune/jobs/{job_id}/export:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [finetune]
+      operationId: exportFinetune
+      summary: 导出 LoRA 或合并量化为 GGUF
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                merge: { type: boolean, default: true }
+                quant: { type: string, enum: [q4_k_m, q5_k_m, q8_0, f16], default: q4_k_m }
+      responses:
+        '202':
+          description: 已排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+
+  /api/v1/finetune/evaluate:
+    post:
+      tags: [finetune]
+      operationId: evaluateFinetune
+      summary: 基座 vs 微调后的小样本对比评测
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base_model_id, tuned_model_id, eval_set_id]
+              properties:
+                base_model_id: { type: string }
+                tuned_model_id: { type: string }
+                eval_set_id: { type: string }
+                max_samples: { type: integer, default: 50 }
+      responses:
+        '202':
+          description: 已排队
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+
+  # ───────────────────────── security ─────────────────────────
+  /api/v1/security/policy:
+    get:
+      tags: [security]
+      operationId: getPolicy
+      summary: 当前安全策略
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyEnvelope' }
+    put:
+      tags: [security]
+      operationId: putPolicy
+      summary: 整体替换策略
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Policy' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/v1/security/policy/import:
+    post:
+      tags: [security]
+      operationId: importPolicy
+      summary: 导入企业策略文件
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+                merge: { type: boolean, default: false }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyEnvelope' }
+
+  /api/v1/security/audit:
+    get:
+      tags: [security]
+      operationId: queryAudit
+      summary: 审计日志查询
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+        - name: type
+          in: query
+          schema: { type: string, enum: [tool_call, approval, policy_change, model_load, egress] }
+        - name: result
+          in: query
+          schema: { type: string, enum: [allowed, denied, error] }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditListEnvelope' }
+
+  /api/v1/security/approvals/{approval_id}/decide:
+    parameters:
+      - name: approval_id
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [security]
+      operationId: decideApproval
+      summary: 审批决策
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [allow_once, allow_session, allow_always, deny] }
+                scope: { type: [string, 'null'] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      approval_id: { type: string }
+                      status: { type: string, enum: [allowed, denied, expired] }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/security/recycle/restore:
+    post:
+      tags: [security]
+      operationId: restoreRecycled
+      summary: 从 LocalSeed 回收区恢复被 Agent 删除的文件
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entry_id]
+              properties:
+                entry_id: { type: string }
+                target_path: { type: [string, 'null'] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      restored_path: { type: string }
+
+  # ───────────────────────── plugins ─────────────────────────
+  /api/v1/plugins:
+    get:
+      tags: [plugins]
+      operationId: listPlugins
+      summary: 插件列表
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PluginListEnvelope' }
+
+  /api/v1/plugins/install:
+    post:
+      tags: [plugins]
+      operationId: installPlugin
+      summary: 安装插件（.lsplugin 或开发目录）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+                accept_permissions: { type: boolean, default: false }
+      responses:
+        '202':
+          description: 已接受
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRefEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/v1/plugins/{plugin_id}/enable:
+    parameters:
+      - $ref: '#/components/parameters/PluginId'
+    post:
+      tags: [plugins]
+      operationId: enablePlugin
+      summary: 启用插件
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PluginEnvelope' }
+
+  /api/v1/plugins/{plugin_id}/disable:
+    parameters:
+      - $ref: '#/components/parameters/PluginId'
+    post:
+      tags: [plugins]
+      operationId: disablePlugin
+      summary: 禁用插件
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PluginEnvelope' }
+
+  /api/v1/plugins/{plugin_id}:
+    parameters:
+      - $ref: '#/components/parameters/PluginId'
+    delete:
+      tags: [plugins]
+      operationId: uninstallPlugin
+      summary: 卸载插件
+      parameters:
+        - name: keep_data
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        '204': { description: 已卸载 }
+
+  /api/v1/plugins/{plugin_id}/logs:
+    parameters:
+      - $ref: '#/components/parameters/PluginId'
+    get:
+      tags: [plugins]
+      operationId: getPluginLogs
+      summary: 插件日志
+      parameters:
+        - name: tail
+          in: query
+          schema: { type: integer, default: 200 }
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema: { type: string }
+
+  /api/v1/plugins/{plugin_id}/token:
+    parameters:
+      - $ref: '#/components/parameters/PluginId'
+    post:
+      tags: [plugins]
+      operationId: issuePluginToken
+      summary: 为插件签发短时效 Token（scope 取声明交集）
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ttl_seconds: { type: integer, default: 3600, maximum: 86400 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      token: { type: string }
+                      scopes:
+                        type: array
+                        items: { type: string }
+                      expires_at: { type: string, format: date-time }
+
+  # ───────────────────────── files ─────────────────────────
+  /api/v1/files:
+    post:
+      tags: [files]
+      operationId: uploadFile
+      summary: 上传文件（multipart，单文件上限见 capabilities.limits.max_upload_mb）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                purpose: { type: string, enum: [chat, rag, media, dataset] }
+      responses:
+        '201':
+          description: 已上传
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileEnvelope' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
+  /api/v1/files/link:
+    post:
+      tags: [files]
+      operationId: linkFile
+      summary: 登记本地路径（不复制，零拷贝）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string }
+                purpose: { type: string, enum: [chat, rag, media, dataset] }
+      responses:
+        '201':
+          description: 已登记
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/v1/files/{file_id}:
+    parameters:
+      - $ref: '#/components/parameters/FileId'
+    get:
+      tags: [files]
+      operationId: getFile
+      summary: 文件元信息
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileEnvelope' }
+    delete:
+      tags: [files]
+      operationId: deleteFile
+      summary: 删除文件
+      responses:
+        '204': { description: 已删除 }
+
+  /api/v1/files/{file_id}/raw:
+    parameters:
+      - $ref: '#/components/parameters/FileId'
+    get:
+      tags: [files]
+      operationId: getFileRaw
+      summary: 原始字节（支持 Range）
+      responses:
+        '200':
+          description: 文件流
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '206': { description: 部分内容 }
+
+  /api/v1/files/{file_id}/preview:
+    parameters:
+      - $ref: '#/components/parameters/FileId'
+    get:
+      tags: [files]
+      operationId: getFilePreview
+      summary: 预览图（PDF/图片/Office 转图）
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: width
+          in: query
+          schema: { type: integer, default: 1024 }
+      responses:
+        '200':
+          description: 图片字节
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+
+  # ───────────────────────── settings ─────────────────────────
+  /api/v1/settings:
+    get:
+      tags: [settings]
+      operationId: getSettings
+      summary: 全局设置
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettingsEnvelope' }
+    patch:
+      tags: [settings]
+      operationId: patchSettings
+      summary: 局部更新设置
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettingsEnvelope' }
+
+  # ───────────────────────── events ─────────────────────────
+  /api/v1/events:
+    get:
+      tags: [events]
+      operationId: streamEvents
+      summary: 全局事件流（SSE）
+      description: |
+        事件名：`job.progress` `job.done` `engine.state` `model.loaded` `run.event` `plugin.state` `security.alert`
+      parameters:
+        - name: topics
+          in: query
+          description: 逗号分隔，如 `job,engine,model`
+          schema: { type: string, default: 'job,engine,model,run,plugin' }
+      responses:
+        '200':
+          description: SSE 流
+          content:
+            text/event-stream:
+              schema: { type: string }
+
+  # ═════════════════════════ A 面：OpenAI 兼容层 ═════════════════════════
+  /v1/models:
+    get:
+      tags: [openai]
+      operationId: listOpenAIModels
+      summary: 模型列表（返回别名）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpenAIModelList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/models/{model}:
+    get:
+      tags: [openai]
+      operationId: getOpenAIModel
+      summary: 模型详情
+      parameters:
+        - name: model
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpenAIModel' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/chat/completions:
+    post:
+      tags: [openai]
+      operationId: createChatCompletion
+      summary: 对话补全（支持 tools / vision / stream）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OpenAIChatRequest' }
+      responses:
+        '200':
+          description: '完整响应或 SSE 流（以 data: [DONE] 结束）'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpenAIChatResponse' }
+            text/event-stream:
+              schema: { type: string }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '507': { $ref: '#/components/responses/InsufficientStorage' }
+
+  /v1/completions:
+    post:
+      tags: [openai]
+      operationId: createCompletion
+      summary: 文本补全（兼容旧客户端）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, prompt]
+              properties:
+                model: { type: string }
+                prompt: { type: [string, array], items: { type: string } }
+                max_tokens: { type: integer, default: 256 }
+                temperature: { type: number, default: 0.8 }
+                stream: { type: boolean, default: false }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v1/embeddings:
+    post:
+      tags: [openai]
+      operationId: createEmbeddings
+      summary: 文本嵌入
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [input]
+              properties:
+                model: { type: string, default: embed-default }
+                input:
+                  oneOf:
+                    - type: string
+                    - type: array
+                      items: { type: string }
+                encoding_format: { type: string, enum: [float, base64], default: float }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpenAIEmbeddingResponse' }
+
+  /v1/audio/transcriptions:
+    post:
+      tags: [openai]
+      operationId: createTranscription
+      summary: 语音转写（multipart）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                model: { type: string, default: asr-default }
+                language: { type: string }
+                response_format: { type: string, enum: [json, text, srt, verbose_json], default: json }
+                temperature: { type: number }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v1/audio/translations:
+    post:
+      tags: [openai]
+      operationId: createTranslation
+      summary: 语音翻译（转英文）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                model: { type: string, default: asr-default }
+                response_format: { type: string, enum: [json, text, srt, verbose_json], default: json }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v1/audio/speech:
+    post:
+      tags: [openai]
+      operationId: createSpeech
+      summary: 文字转语音
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [input]
+              properties:
+                model: { type: string, default: tts-default }
+                input: { type: string }
+                voice: { type: string, default: zh_female_01 }
+                response_format: { type: string, enum: [wav, mp3], default: wav }
+                speed: { type: number, default: 1.0 }
+      responses:
+        '200':
+          description: 音频字节
+          content:
+            audio/wav:
+              schema: { type: string, format: binary }
+
+  /v1/images/generations:
+    post:
+      tags: [openai]
+      operationId: createImageGeneration
+      summary: 文生图（返回 b64_json 或本地 URL）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prompt]
+              properties:
+                model: { type: string, default: image-default }
+                prompt: { type: string }
+                size: { type: string, default: '1024x1024' }
+                n: { type: integer, default: 1, maximum: 4 }
+                response_format: { type: string, enum: [b64_json, url], default: b64_json }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpenAIImageResponse' }
+
+  /v1/rerank:
+    post:
+      tags: [openai]
+      operationId: openaiRerank
+      summary: 重排（扩展端点，Jina 风格）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query, documents]
+              properties:
+                model: { type: string, default: rerank-default }
+                query: { type: string }
+                documents:
+                  oneOf:
+                    - type: array
+                      items: { type: string }
+                    - type: array
+                      items:
+                        type: object
+                        properties:
+                          text: { type: string }
+                top_n: { type: integer }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object }
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        本地 Token，写入 `runtime.json` 的 `token` 字段。启动时轮换；文件权限 0600。
+        缺失或无效返回 401 与 `LS-1002`。
+
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: 分页大小
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      description: 上一页返回的 next_cursor
+      schema: { type: string }
+    ModelId:
+      name: model_id
+      in: path
+      required: true
+      schema: { type: string, example: mdl_01J9F3K2Q7X8Y6Z5W4V3T2S1R0 }
+    EngineName:
+      name: name
+      in: path
+      required: true
+      description: llama / whisper / sd / piper
+      schema: { type: string, enum: [llama, whisper, sd, piper] }
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      schema: { type: string, example: job_01J9F4B7K2 }
+    CollectionId:
+      name: collection_id
+      in: path
+      required: true
+      schema: { type: string, example: col_01J9F5C1M3 }
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema: { type: string, example: ses_01J9F6D2N4 }
+    MessageId:
+      name: message_id
+      in: path
+      required: true
+      schema: { type: string, example: msg_01J9F7E3P5 }
+    PromptId:
+      name: prompt_id
+      in: path
+      required: true
+      schema: { type: string }
+    AgentId:
+      name: agent_id
+      in: path
+      required: true
+      schema: { type: string, example: agt_01J9F8F4Q6 }
+    RunId:
+      name: run_id
+      in: path
+      required: true
+      schema: { type: string, example: run_01J9F9G5R7 }
+    PluginId:
+      name: plugin_id
+      in: path
+      required: true
+      schema: { type: string, example: com.localseed.plugin.hello }
+    FileId:
+      name: file_id
+      in: path
+      required: true
+      schema: { type: string, example: file_01J9FAH6S8 }
+
+  responses:
+    BadRequest:
+      description: 参数校验失败（`LS-1001`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Unauthorized:
+      description: 未认证或 Token 无效（`LS-1002`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Forbidden:
+      description: 权限不足或策略拒绝（`LS-1003` / `LS-6xxx`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    NotFound:
+      description: 资源不存在（`LS-1004` / `LS-2001` / `LS-4001` / `LS-5001`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Conflict:
+      description: 冲突（`LS-1005` / `LS-2002` / `LS-4006` / `LS-4007`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    UnprocessableEntity:
+      description: 语义/格式不合法（`LS-4002` / `LS-5007` / `LS-8001`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    PayloadTooLarge:
+      description: 载荷过大（`LS-1009`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    UnsupportedMediaType:
+      description: 不支持的媒体类型（`LS-1010` / `LS-4003`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    TooManyRequests:
+      description: 排队超时或限流（`LS-1006`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    ServerError:
+      description: 服务端错误（`LS-1000` / `LS-2003` / `LS-3004`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    ServiceUnavailable:
+      description: 引擎/服务不可用（`LS-3001` / `LS-3006`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    GatewayTimeout:
+      description: 超时（`LS-1007` / `LS-5003`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    InsufficientStorage:
+      description: 资源不足：显存/内存/磁盘（`LS-2008` / `LS-3002` / `LS-8002`）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+
+  schemas:
+
+    # ── 通用 ──
+    Error:
+      type: object
+      required: [code, message, retryable]
+      properties:
+        code: { type: string, example: 'LS-2002' }
+        message: { type: string }
+        detail:
+          type: object
+          additionalProperties: true
+        retryable: { type: boolean }
+        hint: { type: string, description: 面向用户的修复建议，UI 必须展示 }
+        doc_url: { type: [string, 'null'] }
+
+    ErrorEnvelope:
+      type: object
+      required: [ok, error]
+      properties:
+        ok: { type: boolean, const: false }
+        error: { $ref: '#/components/schemas/Error' }
+        trace_id: { type: string }
+
+    Usage:
+      type: object
+      properties:
+        prompt_tokens: { type: integer }
+        completion_tokens: { type: integer }
+        ttft_ms: { type: integer }
+        tps: { type: number }
+
+    Pagination:
+      type: object
+      properties:
+        next_cursor: { type: [string, 'null'] }
+        has_more: { type: boolean }
+        total: { type: [integer, 'null'] }
+
+    # ── system ──
+    HealthEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            status: { type: string, enum: [starting, ready, degraded] }
+            uptime_ms: { type: integer }
+            engines_ready: { type: integer }
+
+    SystemInfoEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            app_version: { type: string }
+            api_version: { type: string }
+            build: { type: string }
+            commit: { type: string }
+            data_root: { type: string }
+
+    CapabilitiesEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Capabilities' }
+
+    Capabilities:
+      type: object
+      properties:
+        api_version: { type: string }
+        app_version: { type: string }
+        platform: { type: string, enum: [windows, macos, linux] }
+        arch: { type: string, enum: [x86_64, aarch64] }
+        hardware:
+          type: object
+          properties:
+            cpu_cores: { type: integer }
+            ram_gb: { type: number }
+            disk_free_gb: { type: number }
+            gpu:
+              type: array
+              items:
+                type: object
+                properties:
+                  backend: { type: string, enum: [metal, cuda, vulkan, directml, cpu] }
+                  name: { type: string }
+                  vram_gb: { type: number }
+                  unified_memory: { type: boolean }
+        features:
+          type: object
+          properties:
+            chat: { type: boolean }
+            embedding: { type: boolean }
+            rerank: { type: boolean }
+            vision: { type: boolean }
+            asr: { type: boolean }
+            tts: { type: boolean }
+            image_gen: { type: boolean }
+            video_understand: { type: boolean }
+            finetune: { type: boolean }
+            gui_agent: { type: boolean }
+            network_egress: { type: boolean }
+        limits:
+          type: object
+          properties:
+            max_context_tokens_default: { type: integer }
+            max_upload_mb: { type: integer }
+            max_concurrent_generations: { type: integer }
+            max_agent_steps: { type: integer }
+        policy_profile: { type: string, enum: [strict, standard, loose] }
+
+    MetricsEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            cpu_pct: { type: number }
+            ram_used_gb: { type: number }
+            vram_used_gb: { type: number }
+            loaded_models:
+              type: array
+              items:
+                type: object
+                properties:
+                  model_id: { type: string }
+                  role: { type: string }
+                  resident_mb: { type: integer }
+            queue:
+              type: object
+              properties:
+                waiting: { type: integer }
+                running: { type: integer }
+            generation:
+              type: object
+              properties:
+                tokens_per_sec_avg: { type: number }
+                ttft_ms_avg: { type: number }
+
+    # ── models ──
+    ModelType:
+      type: string
+      enum: [chat, embedding, rerank, vision, asr, tts, image]
+
+    ModelStatus:
+      type: string
+      enum: [ready, loading, loaded, error, missing]
+
+    ModelInfo:
+      type: object
+      properties:
+        model_id: { type: string }
+        alias:
+          type: array
+          items: { type: string }
+        name: { type: string }
+        family: { type: string }
+        type: { $ref: '#/components/schemas/ModelType' }
+        format: { type: string, enum: [gguf, safetensors, onnx] }
+        quant: { type: [string, 'null'] }
+        params_b: { type: [number, 'null'] }
+        context_length: { type: [integer, 'null'] }
+        vram_required_mb: { type: [integer, 'null'] }
+        has_mmproj: { type: boolean }
+        license:
+          type: object
+          properties:
+            id: { type: string }
+            accepted: { type: boolean }
+        path: { type: string }
+        size_bytes: { type: integer }
+        sha256: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        status: { $ref: '#/components/schemas/ModelStatus' }
+
+    ModelListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/ModelInfo' }
+
+    ModelEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/ModelInfo' }
+
+    ModelImportRequest:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string, description: 文件或目录绝对路径 }
+        mode: { type: string, enum: [link, copy, move], default: link }
+        tags:
+          type: array
+          items: { type: string }
+
+    ModelDownloadRequest:
+      type: object
+      required: [files]
+      properties:
+        files:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [url, sha256]
+            properties:
+              url: { type: string, format: uri }
+              sha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+              size_bytes: { type: integer }
+        target_dir: { type: [string, 'null'] }
+
+    ModelLoadRequest:
+      type: object
+      properties:
+        gpu_layers:
+          oneOf:
+            - type: integer
+            - type: string
+              const: auto
+          default: auto
+        context_length: { type: integer }
+        flash_attention: { type: boolean, default: true }
+        kv_cache_type: { type: string, enum: [f16, q8_0, q4_0], default: f16 }
+        mmproj_path: { type: [string, 'null'] }
+        priority: { type: string, enum: [low, normal, high], default: normal }
+
+    ModelLoadResultEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            model_id: { type: string }
+            status: { $ref: '#/components/schemas/ModelStatus' }
+            applied:
+              type: object
+              properties:
+                gpu_layers: { type: integer }
+                context_length: { type: integer }
+                resident_mb: { type: integer }
+            load_ms: { type: integer }
+            estimated_tokens_per_sec: { type: number }
+
+    # ── engines / routing ──
+    EngineListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: { type: string }
+                  kind:
+                    type: array
+                    items: { $ref: '#/components/schemas/ModelType' }
+                  state: { type: string, enum: [stopped, starting, running, idle, crashed] }
+                  port: { type: [integer, 'null'] }
+                  binary: { type: string }
+                  version: { type: string }
+                  pid: { type: [integer, 'null'] }
+                  healthy: { type: boolean }
+                  loaded_models:
+                    type: array
+                    items: { type: string }
+
+    Routing:
+      type: object
+      properties:
+        aliases:
+          type: object
+          additionalProperties: { type: string }
+        rules:
+          type: array
+          items:
+            type: object
+            properties:
+              when: { type: object, additionalProperties: true }
+              route_to: { type: string }
+              fallback: { type: [string, 'null'] }
+        queue:
+          type: object
+          properties:
+            max_concurrency_per_model: { type: integer }
+            queue_timeout_ms: { type: integer }
+
+    RoutingEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Routing' }
+
+    # ── jobs ──
+    JobKind:
+      type: string
+      enum: [model.download, model.quantize, rag.ingest, rag.reindex, finetune.train, finetune.export, finetune.eval, media.batch, storage.migrate, runtime.install, plugin.install]
+
+    JobStatus:
+      type: string
+      enum: [queued, running, succeeded, failed, canceled]
+
+    Job:
+      type: object
+      properties:
+        job_id: { type: string }
+        kind: { $ref: '#/components/schemas/JobKind' }
+        status: { $ref: '#/components/schemas/JobStatus' }
+        progress:
+          type: object
+          properties:
+            current: { type: integer }
+            total: { type: integer }
+            unit: { type: string }
+            pct: { type: number }
+        message: { type: [string, 'null'] }
+        started_at: { type: [string, 'null'], format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+        result: {}
+        error: { oneOf: [{ $ref: '#/components/schemas/Error' }, { type: 'null' }] }
+        logs_tail:
+          type: array
+          items: { type: string }
+
+    JobEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Job' }
+
+    JobListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Job' }
+
+    JobRefEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            job_id: { type: string }
+            status: { $ref: '#/components/schemas/JobStatus' }
+
+    # ── runtime packages / storage ──
+    RuntimePackage:
+      type: object
+      properties:
+        package_id: { type: string, example: gpu-metal-aarch64 }
+        name: { type: string }
+        description: { type: string }
+        backend: { type: string, enum: [cpu, metal, cuda, vulkan, directml] }
+        platform: { type: string, enum: [windows, macos, linux] }
+        arch: { type: string }
+        size_bytes: { type: integer }
+        version: { type: string }
+        installed: { type: boolean }
+        compatible: { type: boolean }
+        incompatible_reason: { type: [string, 'null'] }
+
+    RuntimePackageListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            active_backend: { type: string }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/RuntimePackage' }
+
+    StorageEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            vector_backend: { type: string, enum: [sqlite_vec, qdrant] }
+            total_chunks: { type: integer }
+            threshold_chunks: { type: integer, description: 建议切换后端的阈值 }
+            db_size_bytes: { type: integer }
+            vector_index_size_bytes: { type: integer }
+            qdrant:
+              type: object
+              properties:
+                installed: { type: boolean }
+                running: { type: boolean }
+                port: { type: [integer, 'null'] }
+            recommendation: { type: [string, 'null'] }
+
+    # ── collections / documents ──
+    ChunkingConfig:
+      type: object
+      properties:
+        strategy: { type: string, enum: [structural, fixed, regex], default: structural }
+        max_tokens: { type: integer, default: 512 }
+        overlap_tokens: { type: integer, default: 64 }
+        keep_tables: { type: boolean, default: true }
+        keep_code: { type: boolean, default: true }
+        regex: { type: [string, 'null'] }
+
+    RetrievalConfig:
+      type: object
+      properties:
+        mode: { type: string, enum: [vector, keyword, hybrid], default: hybrid }
+        vector_weight: { type: number, default: 0.7 }
+        top_k: { type: integer, default: 8 }
+        rerank: { type: boolean, default: true }
+
+    CollectionCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        embedding_model: { type: string, default: embed-default }
+        chunking: { $ref: '#/components/schemas/ChunkingConfig' }
+        retrieval: { $ref: '#/components/schemas/RetrievalConfig' }
+
+    Collection:
+      allOf:
+        - $ref: '#/components/schemas/CollectionCreate'
+        - type: object
+          properties:
+            collection_id: { type: string }
+            status: { type: string, enum: [empty, indexing, ready, error] }
+            documents: { type: integer }
+            chunks: { type: integer }
+            created_at: { type: string, format: date-time }
+
+    CollectionEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Collection' }
+
+    CollectionListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Collection' }
+
+    DocumentStatus:
+      type: string
+      enum: [pending, parsing, ocr, indexing, indexed, failed, deleted]
+
+    Document:
+      type: object
+      properties:
+        doc_id: { type: string }
+        name: { type: string }
+        path: { type: [string, 'null'] }
+        mime: { type: [string, 'null'] }
+        pages: { type: [integer, 'null'] }
+        chunks: { type: integer }
+        status: { $ref: '#/components/schemas/DocumentStatus' }
+        size_bytes: { type: integer }
+        ocr_used: { type: boolean }
+        content_hash: { type: string }
+        indexed_at: { type: [string, 'null'], format: date-time }
+
+    DocumentListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Document' }
+
+    DocumentIngestRequest:
+      type: object
+      required: [paths]
+      properties:
+        paths:
+          type: array
+          items: { type: string }
+        recursive: { type: boolean, default: true }
+        chunking_override: { $ref: '#/components/schemas/ChunkingConfig' }
+
+    IngestAcceptedEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            job_id: { type: string }
+            accepted: { type: integer }
+            skipped:
+              type: array
+              items:
+                type: object
+                properties:
+                  path: { type: string }
+                  reason: { type: string }
+
+    Chunk:
+      type: object
+      properties:
+        chunk_id: { type: string }
+        doc_id: { type: string }
+        seq: { type: integer }
+        page: { type: [integer, 'null'] }
+        text: { type: string }
+        token_count: { type: integer }
+        bbox:
+          type: [array, 'null']
+          items: { type: number }
+
+    SearchRequest:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string }
+        top_k: { type: integer, default: 8, maximum: 50 }
+        mode: { type: string, enum: [vector, keyword, hybrid] }
+        rerank: { type: boolean }
+        filters:
+          type: object
+          properties:
+            doc_ids:
+              type: array
+              items: { type: string }
+            tags:
+              type: array
+              items: { type: string }
+        return_snippets: { type: boolean, default: true }
+
+    SearchHit:
+      type: object
+      properties:
+        chunk_id: { type: string }
+        doc_id: { type: string }
+        doc_name: { type: string }
+        page: { type: [integer, 'null'] }
+        score: { type: number }
+        vector_score: { type: [number, 'null'] }
+        keyword_score: { type: [number, 'null'] }
+        snippet: { type: [string, 'null'] }
+        text: { type: string }
+        bbox:
+          type: [array, 'null']
+          items: { type: number }
+
+    SearchEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            hits:
+              type: array
+              items: { $ref: '#/components/schemas/SearchHit' }
+            took_ms: { type: integer }
+            mode_used: { type: string }
+
+    RagChatRequest:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string }
+        session_id: { type: [string, 'null'] }
+        top_k: { type: integer, default: 6 }
+        mode: { type: string, enum: [vector, keyword, hybrid] }
+        answer_style: { type: string, enum: [concise, detailed], default: concise }
+        cite_required: { type: boolean, default: true }
+
+    ParsedDocumentEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            doc_id: { type: string }
+            text: { type: string }
+            pages:
+              type: array
+              items:
+                type: object
+                properties:
+                  page: { type: integer }
+                  text: { type: string }
+                  images: { type: integer }
+            meta:
+              type: object
+              properties:
+                title: { type: [string, 'null'] }
+                author: { type: [string, 'null'] }
+                pages: { type: integer }
+                ocr_used: { type: boolean }
+
+    # ── sessions / messages ──
+    ChatParams:
+      type: object
+      properties:
+        temperature: { type: number, default: 0.7, minimum: 0, maximum: 2 }
+        top_p: { type: number, default: 0.9 }
+        top_k: { type: integer, default: 40 }
+        max_tokens: { type: integer, default: 1024 }
+        stop:
+          type: array
+          items: { type: string }
+        seed: { type: [integer, 'null'] }
+
+    SessionCreate:
+      type: object
+      properties:
+        title: { type: string }
+        model: { type: string }
+        agent_id: { type: [string, 'null'] }
+        collection_ids:
+          type: array
+          items: { type: string }
+        params: { $ref: '#/components/schemas/ChatParams' }
+
+    Session:
+      type: object
+      properties:
+        session_id: { type: string }
+        title: { type: string }
+        model: { type: string }
+        agent_id: { type: [string, 'null'] }
+        collection_ids:
+          type: array
+          items: { type: string }
+        message_count: { type: integer }
+        archived: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    SessionEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Session' }
+
+    SessionListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Session' }
+
+    Citation:
+      type: object
+      properties:
+        doc_id: { type: string }
+        chunk_id: { type: string }
+        page: { type: [integer, 'null'] }
+        score: { type: [number, 'null'] }
+        snippet: { type: [string, 'null'] }
+
+    ToolCallRecord:
+      type: object
+      properties:
+        call_id: { type: string }
+        tool: { type: string }
+        args: { type: object, additionalProperties: true }
+        risk: { type: string, enum: [low, medium, high] }
+        result:
+          type: object
+          properties:
+            ok: { type: boolean }
+            preview: { type: string }
+            truncated: { type: boolean }
+
+    Message:
+      type: object
+      properties:
+        message_id: { type: string }
+        session_id: { type: string }
+        parent_message_id: { type: [string, 'null'] }
+        role: { type: string, enum: [system, user, assistant, tool] }
+        content: { type: string }
+        reasoning: { type: [string, 'null'] }
+        citations:
+          type: array
+          items: { $ref: '#/components/schemas/Citation' }
+        tool_calls:
+          type: array
+          items: { $ref: '#/components/schemas/ToolCallRecord' }
+        usage: { oneOf: [{ $ref: '#/components/schemas/Usage' }, { type: 'null' }] }
+        model: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+
+    MessageEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Message' }
+
+    MessageListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Message' }
+
+    SendMessageRequest:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string }
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              file_id: { type: string }
+        model: { type: string }
+        params: { $ref: '#/components/schemas/ChatParams' }
+        rag:
+          type: object
+          properties:
+            collection_ids:
+              type: array
+              items: { type: string }
+            top_k: { type: integer }
+            mode: { type: string, enum: [vector, keyword, hybrid] }
+        tools:
+          type: array
+          items: { type: string }
+        memory:
+          type: object
+          properties:
+            use: { type: boolean, default: true }
+            write: { type: boolean, default: false }
+        stream: { type: boolean, default: true }
+
+    # ── memory / prompts ──
+    MemoryEntry:
+      type: object
+      properties:
+        entry_id: { type: string }
+        kind: { type: string, enum: [fact, preference, entity] }
+        text: { type: string }
+        scope: { type: string, enum: [global, agent, session] }
+        confidence: { type: number }
+        source_message_id: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+
+    MemoryCreate:
+      type: object
+      required: [kind, text]
+      properties:
+        kind: { type: string, enum: [fact, preference, entity] }
+        text: { type: string }
+        scope: { type: string, enum: [global, agent, session], default: global }
+        confidence: { type: number, default: 1.0 }
+        source_message_id: { type: [string, 'null'] }
+
+    MemoryEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/MemoryEntry' }
+
+    MemoryListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/MemoryEntry' }
+
+    PromptCreate:
+      type: object
+      required: [name, content]
+      properties:
+        name: { type: string }
+        content: { type: string }
+        category: { type: [string, 'null'] }
+        tags:
+          type: array
+          items: { type: string }
+        variables:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              type: { type: string, enum: [string, number, enum, boolean] }
+              required: { type: boolean }
+              max_chars: { type: [integer, 'null'] }
+              options:
+                type: array
+                items: { type: string }
+
+    Prompt:
+      allOf:
+        - $ref: '#/components/schemas/PromptCreate'
+        - type: object
+          properties:
+            prompt_id: { type: string }
+            version: { type: integer }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
+    PromptEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Prompt' }
+
+    PromptListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Prompt' }
+
+    # ── agents / runs ──
+    Budget:
+      type: object
+      properties:
+        max_steps: { type: integer, default: 20 }
+        max_seconds: { type: integer, default: 180 }
+        max_tokens: { type: integer, default: 60000 }
+
+    AgentCreate:
+      type: object
+      required: [name, model]
+      properties:
+        name: { type: string }
+        model: { type: string }
+        system_prompt: { type: string }
+        tools:
+          type: array
+          items: { type: string }
+        budget: { $ref: '#/components/schemas/Budget' }
+        approval:
+          type: object
+          properties:
+            mode: { type: string, enum: [never, by_risk, always], default: by_risk }
+            auto_approve_max_risk: { type: string, enum: [low, medium, high], default: low }
+        collection_ids:
+          type: array
+          items: { type: string }
+        memory:
+          type: object
+          properties:
+            use: { type: boolean, default: true }
+
+    Agent:
+      allOf:
+        - $ref: '#/components/schemas/AgentCreate'
+        - type: object
+          properties:
+            agent_id: { type: string }
+            version: { type: integer }
+            created_at: { type: string, format: date-time }
+
+    AgentEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Agent' }
+
+    AgentListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Agent' }
+
+    StartRunRequest:
+      type: object
+      required: [input]
+      properties:
+        input: { type: string }
+        session_id: { type: [string, 'null'] }
+        budget_override:
+          type: object
+          properties:
+            max_steps: { type: integer }
+            max_seconds: { type: integer }
+            max_tokens: { type: integer }
+        stream: { type: boolean, default: true }
+
+    RunStatus:
+      type: string
+      enum: [queued, running, waiting_approval, succeeded, failed, canceled]
+
+    RunStep:
+      type: object
+      properties:
+        index: { type: integer }
+        type: { type: string, enum: [thinking, tool_call, tool_result, final, error] }
+        text: { type: [string, 'null'] }
+        tool: { type: [string, 'null'] }
+        call_id: { type: [string, 'null'] }
+        args: { type: object, additionalProperties: true }
+        ok: { type: [boolean, 'null'] }
+        preview: { type: [string, 'null'] }
+
+    RunSummary:
+      type: object
+      properties:
+        run_id: { type: string }
+        agent_id: { type: string }
+        status: { $ref: '#/components/schemas/RunStatus' }
+        started_at: { type: string, format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+        usage:
+          type: object
+          properties:
+            prompt_tokens: { type: integer }
+            completion_tokens: { type: integer }
+            steps: { type: integer }
+            elapsed_ms: { type: integer }
+        final_output: { type: [string, 'null'] }
+
+    Run:
+      allOf:
+        - $ref: '#/components/schemas/RunSummary'
+        - type: object
+          properties:
+            input: { type: string }
+            steps:
+              type: array
+              items: { $ref: '#/components/schemas/RunStep' }
+            pending_approval:
+              type: [object, 'null']
+              properties:
+                call_id: { type: string }
+                tool: { type: string }
+                args: { type: object, additionalProperties: true }
+                risk: { type: string }
+                expires_in_s: { type: integer }
+
+    RunEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Run' }
+
+    RunListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/RunSummary' }
+
+    # ── tools ──
+    ToolInfo:
+      type: object
+      properties:
+        name: { type: string }
+        title: { type: string }
+        description: { type: string }
+        source: { type: string, enum: [builtin, user, plugin] }
+        owner: { type: [string, 'null'], example: 'plugin:com.localseed.plugin.hello' }
+        kind: { type: string, enum: [builtin, http, command, wasm] }
+        risk: { type: string, enum: [low, medium, high] }
+        requires:
+          type: array
+          items: { type: string }
+        approval: { type: string, enum: [never, first_time, always] }
+        enabled: { type: boolean }
+        timeout_ms: { type: integer }
+        max_output_bytes: { type: integer }
+        input_schema: { type: object, additionalProperties: true }
+
+    ToolEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/ToolInfo' }
+
+    ToolListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ToolInfo' }
+
+    ToolRegisterRequest:
+      type: object
+      required: [name, title, kind, input_schema]
+      properties:
+        name: { type: string, pattern: '^[a-z0-9_]+(\.[a-z0-9_]+)+$' }
+        title: { type: string }
+        description: { type: string }
+        kind: { type: string, enum: [http, command, wasm] }
+        endpoint:
+          type: object
+          description: kind=http 时必填
+          properties:
+            url: { type: string }
+            method: { type: string, default: POST }
+            timeout_ms: { type: integer, default: 20000 }
+        command:
+          type: object
+          description: kind=command 时必填；必须声明 allow_bin 与 arg_policy，否则被拒（LS-6002）
+          properties:
+            allow_bin: { type: string }
+            arg_policy: { type: string, description: '如 ^[a-zA-Z0-9_./-]{1,256}$' }
+        wasm:
+          type: object
+          description: kind=wasm 时必填
+          properties:
+            path: { type: string }
+            entry: { type: string }
+        input_schema: { type: object, additionalProperties: true }
+        returns: { type: string, enum: [text, markdown, json] }
+        risk: { type: string, enum: [low, medium, high], default: low }
+        requires:
+          type: array
+          items: { type: string }
+        approval: { type: string, enum: [never, first_time, always], default: never }
+        owner: { type: [string, 'null'] }
+
+    InvokeEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            result: {}
+            truncated: { type: boolean }
+            elapsed_ms: { type: integer }
+
+    # ── media ──
+    AsrEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            text: { type: string }
+            duration_ms: { type: integer }
+            segments:
+              type: array
+              items:
+                type: object
+                properties:
+                  start_ms: { type: integer }
+                  end_ms: { type: integer }
+                  text: { type: string }
+                  speaker: { type: [string, 'null'] }
+            format: { type: string }
+            srt: { type: string }
+
+    OcrEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            text: { type: string }
+            blocks:
+              type: array
+              items:
+                type: object
+                properties:
+                  text: { type: string }
+                  bbox:
+                    type: array
+                    items: { type: number }
+                  confidence: { type: number }
+
+    ImageGenEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            images:
+              type: array
+              items:
+                type: object
+                properties:
+                  file_id: { type: string }
+                  width: { type: integer }
+                  height: { type: integer }
+                  seed: { type: integer }
+
+    # ── finetune ──
+    Dataset:
+      type: object
+      properties:
+        dataset_id: { type: string }
+        name: { type: string }
+        format: { type: string, enum: [alpaca, sharegpt, plain] }
+        items: { type: integer }
+        size_bytes: { type: integer }
+        created_at: { type: string, format: date-time }
+
+    # ── security ──
+    Policy:
+      type: object
+      properties:
+        profile: { type: string, enum: [strict, standard, loose] }
+        fs:
+          type: object
+          properties:
+            workspace_root: { type: string }
+            allowed_paths:
+              type: array
+              items: { type: string }
+            deny_read:
+              type: array
+              items: { type: string }
+            write_requires_approval: { type: boolean }
+        exec:
+          type: object
+          properties:
+            enabled: { type: boolean, default: false }
+            allow_bin:
+              type: array
+              items: { type: string }
+            shell: { type: boolean, default: false }
+        network:
+          type: object
+          properties:
+            egress: { type: boolean, default: false }
+            allow_hosts:
+              type: array
+              items: { type: string }
+            allow_private_ranges: { type: boolean, default: true }
+        tools:
+          type: object
+          properties:
+            enabled:
+              type: array
+              items: { type: string }
+            disabled:
+              type: array
+              items: { type: string }
+        models:
+          type: object
+          properties:
+            allowed_licenses:
+              type: array
+              items: { type: string }
+            blocked_models:
+              type: array
+              items: { type: string }
+        retention_days:
+          type: object
+          properties:
+            audit: { type: integer, default: 180 }
+            sessions: { type: integer, default: 0 }
+
+    PolicyEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Policy' }
+
+    AuditEntry:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        event: { type: string }
+        actor: { type: string, example: 'agent:agt_01J9F8F4Q6' }
+        run_id: { type: [string, 'null'] }
+        tool: { type: [string, 'null'] }
+        args_digest: { type: [string, 'null'] }
+        risk: { type: [string, 'null'] }
+        decision: { type: string, enum: [allowed, denied, error] }
+        reason: { type: [string, 'null'] }
+        approval_id: { type: [string, 'null'] }
+
+    AuditListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/AuditEntry' }
+
+    # ── plugins / files / settings ──
+    Plugin:
+      type: object
+      properties:
+        plugin_id: { type: string }
+        name: { type: string }
+        version: { type: string }
+        api_version: { type: string }
+        kind: { type: string, enum: [sidecar, wasm, ui] }
+        state: { type: string, enum: [installed, enabled, disabled, error] }
+        permissions:
+          type: array
+          items: { type: string }
+        tool_count: { type: integer }
+        has_ui: { type: boolean }
+        signed: { type: boolean }
+
+    PluginEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/Plugin' }
+
+    PluginListEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Plugin' }
+
+    FileInfo:
+      type: object
+      properties:
+        file_id: { type: string }
+        name: { type: string }
+        mime: { type: string }
+        size_bytes: { type: integer }
+        sha256: { type: string }
+        path: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: [string, 'null'], format: date-time }
+
+    FileEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data: { $ref: '#/components/schemas/FileInfo' }
+
+    SettingsEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        data:
+          type: object
+          properties:
+            data_root: { type: string }
+            models_dir: { type: string }
+            default_model: { type: string }
+            language: { type: string, enum: [zh-CN, en-US] }
+            theme: { type: string, enum: [light, dark, system] }
+            hardware:
+              type: object
+              properties:
+                gpu_backend: { type: string, enum: [cpu, metal, cuda, vulkan, directml] }
+                max_vram_mb: { type: integer }
+                low_memory_mode: { type: boolean }
+            privacy:
+              type: object
+              properties:
+                telemetry: { type: boolean }
+                log_content: { type: boolean }
+                auto_update: { type: boolean }
+            proxy: { type: [string, 'null'] }
+
+    # ── OpenAI 兼容 ──
+    OpenAIModel:
+      type: object
+      properties:
+        id: { type: string, example: qwen2.5-7b }
+        object: { type: string, const: model }
+        created: { type: integer }
+        owned_by: { type: string, example: localseed }
+
+    OpenAIModelList:
+      type: object
+      properties:
+        object: { type: string, const: list }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/OpenAIModel' }
+
+    OpenAIMessage:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [system, user, assistant, tool] }
+        content:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                properties:
+                  type: { type: string, enum: [text, image_url] }
+                  text: { type: string }
+                  image_url:
+                    type: object
+                    properties:
+                      url: { type: string }
+                      detail: { type: string, enum: [low, high, auto] }
+        name: { type: string }
+        tool_call_id: { type: string }
+        tool_calls:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              type: { type: string, const: function }
+              function:
+                type: object
+                properties:
+                  name: { type: string }
+                  arguments: { type: string }
+
+    OpenAIChatRequest:
+      type: object
+      required: [model, messages]
+      properties:
+        model: { type: string, example: chat-quality }
+        messages:
+          type: array
+          items: { $ref: '#/components/schemas/OpenAIMessage' }
+        stream: { type: boolean, default: false }
+        stream_options:
+          type: object
+          properties:
+            include_usage: { type: boolean }
+        temperature: { type: number, default: 0.7 }
+        top_p: { type: number, default: 1.0 }
+        max_tokens: { type: integer }
+        stop: { oneOf: [{ type: string }, { type: array, items: { type: string } }] }
+        seed: { type: integer }
+        frequency_penalty: { type: number, default: 0 }
+        presence_penalty: { type: number, default: 0 }
+        tools:
+          type: array
+          items:
+            type: object
+            properties:
+              type: { type: string, const: function }
+              function:
+                type: object
+                properties:
+                  name: { type: string }
+                  description: { type: string }
+                  parameters: { type: object, additionalProperties: true }
+        tool_choice:
+          oneOf:
+            - type: string
+              enum: [none, auto, required]
+            - type: object
+        response_format:
+          type: object
+          properties:
+            type: { type: string, enum: [text, json_object, json_schema] }
+            json_schema: { type: object, additionalProperties: true }
+
+    OpenAIChatResponse:
+      type: object
+      properties:
+        id: { type: string }
+        object: { type: string, const: chat.completion }
+        created: { type: integer }
+        model: { type: string }
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index: { type: integer }
+              message: { $ref: '#/components/schemas/OpenAIMessage' }
+              finish_reason: { type: string, enum: [stop, length, tool_calls, content_filter] }
+        usage:
+          type: object
+          properties:
+            prompt_tokens: { type: integer }
+            completion_tokens: { type: integer }
+            total_tokens: { type: integer }
+
+    OpenAIEmbeddingResponse:
+      type: object
+      properties:
+        object: { type: string, const: list }
+        model: { type: string }
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              object: { type: string, const: embedding }
+              index: { type: integer }
+              embedding:
+                type: array
+                items: { type: number }
+        usage:
+          type: object
+          properties:
+            prompt_tokens: { type: integer }
+            total_tokens: { type: integer }
+
+    OpenAIImageResponse:
+      type: object
+      properties:
+        created: { type: integer }
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              b64_json: { type: [string, 'null'] }
+              url: { type: [string, 'null'] }
+#（注：内容由AI生成）
