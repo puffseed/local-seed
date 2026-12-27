@@ -4,6 +4,20 @@
 
 本仓库已按 PRD v1.1 / API v1.1 重构为**纯桌面端**。Web 端、厂商 Key 中转、业务 IPC 已移除。
 
+## 当前技术栈
+
+| 层 | 技术 | 说明 |
+|---|---|---|
+| 桌面壳 | Tauri 2（Rust）<br>`tauri-plugin-opener` / `dialog` / `shell` | IPC 只做窗口、文件选择与系统交互，不承载业务 |
+| 前端 | Vue 3.5 + Vite 6 + TypeScript 5.7 + SCSS（Sass）+ Pinia 2 + Vue Router 4 | 仅桌面渲染层，代码在 `apps/src/`；HMR 走 `http://localhost:2026` |
+| 本地网关 | Rust 1.82+（edition 2021，stable）+ axum 0.8 + Tokio | 仅绑 `127.0.0.1` 随机端口，提供 `/api/v1` 与 OpenAI 兼容 `/v1`，Bearer Token 每次启动轮换写入 `runtime.json` |
+| 持久化 | SQLite（`rusqlite`，bundled） | 数据文件 `%APPDATA%\LocalSeed\db\localseed.db`；`crates/ls-store` 负责迁移与仓储 |
+| 业务 crates | `ls-core` / `ls-store` / `ls-rag` / `ls-agent` / `ls-gateway` | 纯 Rust，不依赖 Tauri；HTTP 网关在发布态由壳进程内启动，开发态三终端下为可热换载子进程 |
+| 共享与客户端包 | TypeScript（pnpm workspace） | `@localseed/sdk-ts`（零依赖 TS 客户端）、`@localseed/shared-types`（前后端共享类型） |
+| 推理与插件运行时 | llama.cpp `llama-server`、whisper.cpp `whisper-server`、sd.cpp `sd`、`piper`；Python 3 插件 sidecar | `pnpm sidecars` 仅生成占位二进制，真实推理需替换为对应 release 二进制；插件示例见 `examples/plugin-hello` |
+| 接口契约 | OpenAPI 3.1 | 以 [docs/localseed-api-v1.yaml](docs/localseed-api-v1.yaml) 为准 |
+| 工具链 | Node.js 22+、pnpm 12+、Rust 1.82+（stable）、MSVC Build Tools + WebView2（Windows） | 前端依赖统一用 pnpm，不混用 npm / yarn |
+
 ## 文档
 
 | 文档 | 内容 |
