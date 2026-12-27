@@ -24,3 +24,5 @@ pnpm dev:tauri
 6. 只使用 pnpm，不混用 npm / yarn
 
 接口以 `docs/localseed-api-v1.yaml` 为准。
+
+本仓库以 [MIT 许可证](./LICENSE) 发布。提交即表示你同意按该许可证提供贡献内容。

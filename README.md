@@ -85,3 +85,9 @@ pnpm plugin:pack
 ```
 
 然后在「插件」页安装 `examples/plugin-hello` 目录。sidecar 需要本机 Python 3。
+
+## 许可证
+
+本项目采用 [MIT 许可证](./LICENSE) 发布。
+
+Copyright (c) 2026 普菲森德（PFSD）
