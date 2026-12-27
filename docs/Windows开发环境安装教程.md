@@ -583,6 +583,17 @@ pnpm dev:desktop
 
 首次会编译 Tauri，成功后会弹出 LocalSeed 窗口。这个窗口依赖第 0.5 步的 WebView2。
 
+日常开发也可以用三终端，前端热更新和网关热换载都不用关桌面壳：
+
+```powershell
+pnpm dev:vite          # 终端 1：前端
+pnpm watch:lib         # 终端 2：监听 crates/ 重建网关
+pnpm dev:shell         # 终端 3：桌面壳 --no-watch --features reload
+pnpm clean:watch       # 终端 4：常驻监听 target/，构建结束后即时回收旧指纹
+```
+
+缓存清理命令与自动回收说明见 [`缓存清理指南.md`](./缓存清理指南.md)。三终端细节见 [`桌面客户端开发态指南.md`](./桌面客户端开发态指南.md)。
+
 ---
 
 ## 🧾 5. 一张清单：做到哪一步算完成
@@ -682,6 +693,8 @@ transfer too slow
 | [`../rust-toolchain.toml`](../rust-toolchain.toml) | 仓库使用 `stable` 工具链 |
 | [`../.cargo/config.toml`](../.cargo/config.toml) | 本仓库的 crates.io 镜像 |
 | [`../README.md`](../README.md) | 项目启动命令 |
+| [`桌面客户端开发态指南.md`](./桌面客户端开发态指南.md) | 一键启动、三终端开发与网关热换载 |
+| [`缓存清理指南.md`](./缓存清理指南.md) | Cargo / Vite 缓存清理与 `pnpm clean:watch` |
 | [`TECH_DESIGN.md`](./TECH_DESIGN.md) | 技术栈与构建说明 |
 
 ---

@@ -54,9 +54,10 @@ pnpm dev:tauri         # Vite 2026 + 桌面窗口 + 本地网关
 pnpm dev:vite          # 终端 1：前端
 pnpm watch:lib         # 终端 2：监听 crates/ 重建网关
 pnpm dev:shell         # 终端 3：桌面壳 --no-watch --features reload
+pnpm clean:watch       # 终端 4：常驻监听 target/，构建结束后即时回收旧指纹
 ```
 
-详见 [docs/桌面客户端开发态指南.md](docs/桌面客户端开发态指南.md)。Cargo 缓存清理见 [docs/缓存清理指南.md](docs/缓存清理指南.md)。
+详见 [docs/桌面客户端开发态指南.md](docs/桌面客户端开发态指南.md)。Cargo / Vite 缓存清理与 `pnpm clean:watch` 说明见 [docs/缓存清理指南.md](docs/缓存清理指南.md)。
 
 启动后：
 

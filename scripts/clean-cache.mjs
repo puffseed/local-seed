@@ -22,11 +22,13 @@
  *   --no-size         不递归统计待删体积（更快，适合构建后即时钩子/守护进程）
  *   --verbose         打印每个被删除/保留的条目
  *   --json            以 JSON 输出汇总结果
+ *   --force           即使检测到 cargo/rustc 正在编译也执行删除（不推荐）
  *   --help            显示帮助
  *
  * 模块导出（供 clean-watch.mjs / watch-lib.mjs 复用）：
+ *   isCargoBuildBusy()  当前工作区是否有 cargo/rustc 正在编译
  *   buildPlan(options)  仅计算清理计划（不删除）
- *   prune(options)      计算并执行清理，返回 { count, totalBytes, removed, freed, failed, plan }
+ *   prune(options)      计算并执行清理，返回 { count, totalBytes, removed, freed, failed, plan, skippedBusy }
  *
  * 默认安全模式清理对象：
  *   1. target/<profile>/incremental/<crate>-<hash>：每个 crate 仅保留最新 keep 份
@@ -41,6 +43,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -68,6 +71,7 @@ function parseArgs(argv) {
     measureSize: true,
     verbose: false,
     json: false,
+    force: false,
     help: false,
   }
   for (let i = 0; i < argv.length; i++) {
@@ -85,6 +89,7 @@ function parseArgs(argv) {
     else if (a === '--no-size') args.measureSize = false
     else if (a === '--verbose' || a === '-v') args.verbose = true
     else if (a === '--json') args.json = true
+    else if (a === '--force') args.force = true
     else if (a === '--help' || a === '-h') args.help = true
     else if (a === '--keep') args.keep = Math.max(1, Number.parseInt(takeValue(), 10) || 2)
     else if (a.startsWith('--keep=')) args.keep = Math.max(1, Number.parseInt(a.slice(7), 10) || 2)
@@ -114,6 +119,7 @@ const HELP = `LocalSeed 缓存清理脚本
   --no-size         跳过体积统计（更快）
   --verbose, -v     输出详细条目
   --json            输出 JSON 汇总
+  --force           即使 cargo/rustc 正在编译也删除（可能打断构建）
   --help, -h        显示本帮助
 
 示例：
@@ -198,6 +204,43 @@ function removeEntry(p) {
     return { ok: true }
   } catch (e) {
     return { ok: false, error: e?.code || e?.message || String(e) }
+  }
+}
+
+let busyCache = { at: 0, value: false }
+
+function tasklistHasImage(image) {
+  const out = execFileSync('tasklist', ['/FI', `IMAGENAME eq ${image}`, '/NH', '/FO', 'CSV'], {
+    encoding: 'buffer',
+    windowsHide: true,
+    timeout: 4000,
+  })
+  const text = `${out.toString('utf8')}\n${out.toString('latin1')}`.toLowerCase()
+  return text.includes(image.toLowerCase())
+}
+
+function detectCargoBuildBusy() {
+  if (process.platform === 'win32') {
+    return tasklistHasImage('rustc.exe') || tasklistHasImage('cargo.exe')
+  }
+  const out = execFileSync('ps', ['-A', '-o', 'comm='], { encoding: 'utf8', timeout: 4000 })
+  return out.split(/\n/).some((line) => {
+    const name = line.trim().split(/[\\/]/).pop()
+    return name === 'cargo' || name === 'rustc'
+  })
+}
+
+/** 本机是否有 cargo/rustc 正在编译。检测失败时按忙碌处理，避免误删构建目录。 */
+export function isCargoBuildBusy() {
+  const now = Date.now()
+  if (now - busyCache.at < 250) return busyCache.value
+  try {
+    const value = detectCargoBuildBusy()
+    busyCache = { at: now, value }
+    return value
+  } catch {
+    busyCache = { at: now, value: true }
+    return true
   }
 }
 
@@ -335,10 +378,19 @@ export function buildPlan(options = {}) {
 /** 按计划删除（不交互）；返回执行结果 */
 export function executePlan(plan, options = {}) {
   const verbose = options.verbose === true
+  const skipBusy = options.skipBusy !== false
   let removed = 0
   let freed = 0
   const failed = []
-  for (const item of plan) {
+  for (let i = 0; i < plan.length; i++) {
+    const item = plan[i]
+    if (skipBusy && isCargoBuildBusy()) {
+      for (let j = i; j < plan.length; j++) {
+        failed.push({ path: plan[j].path, error: 'cargo-busy' })
+        if (verbose) console.log(`  ! 跳过 ${plan[j].path}（检测到 cargo/rustc 正在编译）`)
+      }
+      break
+    }
     const res = removeEntry(item.abs)
     if (res.ok) {
       removed++
@@ -352,15 +404,30 @@ export function executePlan(plan, options = {}) {
   return { removed, freed, failed }
 }
 
-/** 计算并执行清理（供守护进程 / 构建钩子复用）；options 同 buildPlan，另支持 dryRun */
+/** 计算并执行清理（供守护进程 / 构建钩子复用）；options 同 buildPlan，另支持 dryRun / skipBusy */
 export function prune(options = {}) {
+  const skipBusy = options.skipBusy !== false && options.force !== true
+  if (skipBusy && !options.dryRun && isCargoBuildBusy()) {
+    return {
+      plan: [],
+      count: 0,
+      totalBytes: 0,
+      removed: 0,
+      freed: 0,
+      failed: [],
+      skippedBusy: true,
+    }
+  }
   const plan = buildPlan(options)
   const totalBytes = plan.reduce((s, p) => s + p.size, 0)
   if (options.dryRun) {
-    return { plan, count: plan.length, totalBytes, removed: 0, freed: 0, failed: [] }
+    return { plan, count: plan.length, totalBytes, removed: 0, freed: 0, failed: [], skippedBusy: false }
   }
-  const { removed, freed, failed } = executePlan(plan, { verbose: options.verbose === true })
-  return { plan, count: plan.length, totalBytes, removed, freed, failed }
+  const { removed, freed, failed } = executePlan(plan, {
+    verbose: options.verbose === true,
+    skipBusy,
+  })
+  return { plan, count: plan.length, totalBytes, removed, freed, failed, skippedBusy: false }
 }
 
 function confirm(prompt) {
@@ -394,6 +461,11 @@ async function main() {
   console.log(
     `[clean-cache] 模式：${args.full ? '全量清理 target' : '安全清理旧构建指纹'}${args.dryRun ? '（预览）' : ''} · 每组保留 ${args.keep} 份${args.days ? ` · 仅清理 ${args.days} 天前` : ''}`,
   )
+  if (!args.dryRun && !args.force && isCargoBuildBusy()) {
+    console.log('[clean-cache] 检测到 cargo/rustc 正在编译，已跳过清理，避免打断构建。')
+    console.log('[clean-cache] 请等编译结束后再执行；确需强制清理时加 --force。')
+    return
+  }
   const plan = buildPlan(args)
   const total = plan.reduce((s, p) => s + p.size, 0)
   if (args.verbose) {
@@ -428,7 +500,7 @@ async function main() {
     }
   }
 
-  const { removed, freed, failed } = executePlan(plan, { verbose: args.verbose })
+  const { removed, freed, failed } = executePlan(plan, { verbose: args.verbose, skipBusy: !args.force })
   for (const f of failed) console.log(`  ! 跳过 ${f.path}（${f.error}）`)
   console.log(`[clean-cache] 完成：已清理 ${removed}/${plan.length} 项，释放约 ${fmt(freed)}${failed.length ? `，${failed.length} 项被占用/跳过` : ''}。`)
   if (failed.length) {

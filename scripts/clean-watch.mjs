@@ -157,6 +157,10 @@ function runClean(reason) {
       dryRun: args.dryRun,
     })
     const cost = Date.now() - startedAt
+    if (res.skippedBusy) {
+      if (args.verbose) log(`${reason}：检测到 cargo/rustc 正在编译，跳过清理（${cost}ms）`)
+      return res
+    }
     if (res.count === 0) {
       if (args.verbose) log(`${reason}：无旧指纹需要清理（${cost}ms）`)
       return res
