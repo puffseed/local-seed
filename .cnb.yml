@@ -2,7 +2,9 @@ version: 1
 
 # CNB → GitHub 组织仓库镜像同步（GitHub 为只读镜像，严禁在 GitHub 侧直接改码）
 # 密钥经密钥仓库 puffseed/secrets 的 github-sync.yml 注入（GITHUB_USER / GITHUB_TOKEN）
-# GitHub 仓库：https://github.com/puffseed/local-seed（Fine-grained PAT：Contents Read and write）
+# GitHub 仓库：https://github.com/puffseed/local-seed
+# Fine-grained PAT 需要：Contents Read and write，以及 Workflows Read and write
+# 缺少 Workflows 时，推送 .github/workflows/*.yml 会被 GitHub 拒绝
 # ⚠️ CNB schema：脚本必须放在 stages 数组内（pipeline 层 script 不执行——曾因此出现「绿但没推」）
 
 # 1、main 分支推送自动同步
