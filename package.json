@@ -5,27 +5,27 @@
   "description": "LocalSeed · 本机离线开源 AI 应用底座",
   "license": "Apache-2.0",
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": "24.19.0",
-    "pnpm": "12.23.0"
+    "node": ">=22",
+    "pnpm": ">=12"
   },
   "scripts": {
-    "preinstall": "node scripts/check-toolchain.mjs",
-    "predev": "node scripts/check-toolchain.mjs",
-    "predev:tauri": "node scripts/check-toolchain.mjs",
-    "prebuild": "node scripts/check-toolchain.mjs",
-    "prebuild:tauri": "node scripts/check-toolchain.mjs",
-    "pretypecheck": "node scripts/check-toolchain.mjs",
-    "presidecars": "node scripts/check-toolchain.mjs",
     "dev": "pnpm --filter @localseed/desktop dev",
-    "dev:tauri": "pnpm --filter @localseed/desktop tauri dev",
+    "dev:vite": "pnpm --filter @localseed/desktop dev",
+    "dev:lib": "cargo build -p ls-gateway --bin localseed-gateway && node scripts/clean-watch.mjs --once",
+    "watch:lib": "node scripts/watch-lib.mjs",
+    "dev:shell": "node scripts/dev-shell.mjs",
+    "dev:tauri": "node scripts/dev-tauri.mjs",
     "build": "pnpm --filter @localseed/desktop build",
-    "build:tauri": "pnpm --filter @localseed/desktop tauri build",
+    "build:tauri": "pnpm --filter @localseed/desktop tauri build && node scripts/clean-watch.mjs --once",
     "typecheck": "pnpm -r --filter \"./packages/**\" --filter \"./apps\" typecheck",
     "sidecars": "powershell -File scripts/fetch-sidecars.ps1",
     "plugin:pack": "powershell -File scripts/pack-plugin.ps1 examples/plugin-hello",
-    "check:toolchain": "node scripts/check-toolchain.mjs"
+    "clean:cache": "node scripts/clean-cache.mjs",
+    "clean:cache:dry": "node scripts/clean-cache.mjs --dry-run --verbose",
+    "clean:cache:full": "node scripts/clean-cache.mjs --full --yes",
+    "clean:watch": "node scripts/clean-watch.mjs",
+    "clean:now": "node scripts/clean-watch.mjs --once"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

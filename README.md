@@ -11,8 +11,9 @@
 | [docs/LocalSeed-PRD-v1.1.md](docs/LocalSeed-PRD-v1.1.md) | 产品定位、功能与验收、里程碑 |
 | [docs/LocalSeed-API设计文档-v1.1.md](docs/LocalSeed-API设计文档-v1.1.md) | 双 API 面、认证、错误码、插件协议 |
 | [docs/localseed-api-v1.yaml](docs/localseed-api-v1.yaml) | OpenAPI 3.1 权威接口定义 |
-| [开发说明.md](开发说明.md) | 固定工具链版本、拉起项目与日常开发 |
-| [docs/桌面客户端开发态指南.md](docs/桌面客户端开发态指南.md) | 桌面端开发态启动 |
+| [开发说明.md](开发说明.md) | 工具链要求、拉起项目与日常开发 |
+| [docs/桌面客户端开发态指南.md](docs/桌面客户端开发态指南.md) | 一键启动、三终端开发与网关热换载 |
+| [docs/缓存清理指南.md](docs/缓存清理指南.md) | Cargo / Vite 缓存清理与自动回收 |
 | [docs/Windows开发环境安装教程.md](docs/Windows开发环境安装教程.md) | Windows 工具链 |
 
 ## 目录
@@ -39,13 +40,23 @@ examples/plugin-hello 最小插件（sidecar + 2 工具 + UI）
 
 ## 启动
 
-必须使用固定版本：Node.js `24.19.0`、pnpm `12.23.0`、Rust `1.100.1`。版本不符时，安装和启动脚本会直接失败。Windows 先按环境教程装好 MSVC。完整步骤见根目录 [开发说明.md](开发说明.md)。
+需要 Node.js 22+、pnpm 12+、Rust 1.82+（推荐当前 stable）。Windows 先按环境教程装好 MSVC。完整步骤见根目录 [开发说明.md](开发说明.md)。
 
 ```bash
 pnpm i
 pnpm sidecars          # 生成 sidecar 占位，保证 tauri 构建通过
 pnpm dev:tauri         # Vite 2026 + 桌面窗口 + 本地网关
 ```
+
+日常开发可用三终端模型，前端 HMR 与 `crates/*` 热换载都不断桌面壳：
+
+```powershell
+pnpm dev:vite          # 终端 1：前端
+pnpm watch:lib         # 终端 2：监听 crates/ 重建网关
+pnpm dev:shell         # 终端 3：桌面壳 --no-watch --features reload
+```
+
+详见 [docs/桌面客户端开发态指南.md](docs/桌面客户端开发态指南.md)。Cargo 缓存清理见 [docs/缓存清理指南.md](docs/缓存清理指南.md)。
 
 启动后：
 

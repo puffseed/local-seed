@@ -4,14 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "engines": {
-    "node": "24.19.0",
-    "pnpm": "12.23.0"
+    "node": ">=22",
+    "pnpm": ">=12"
   },
   "scripts": {
-    "predev": "node ../scripts/check-toolchain.mjs",
-    "prebuild": "node ../scripts/check-toolchain.mjs",
-    "pretypecheck": "node ../scripts/check-toolchain.mjs",
-    "pretauri": "node ../scripts/check-toolchain.mjs",
     "dev": "vite",
     "build": "vue-tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",

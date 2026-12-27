@@ -16,6 +16,7 @@ serde_json.workspace = true
 anyhow.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 chrono.workspace = true
 axum.workspace = true
 tower-http.workspace = true
@@ -27,6 +28,10 @@ zip.workspace = true
 rand.workspace = true
 rusqlite.workspace = true
 futures-util.workspace = true
+
+[[bin]]
+name = "localseed-gateway"
+path = "src/bin/localseed-gateway.rs"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

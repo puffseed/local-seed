@@ -4,13 +4,15 @@ LocalSeed 是本机离线 AI 应用底座。提交前请确认改动落在底座
 
 ## 开发
 
-必须使用固定工具链：Node.js `24.19.0`、pnpm `12.23.0`、Rust `1.100.1`。详见根目录 [开发说明.md](开发说明.md)。
+需要 Node.js 22+、pnpm 12+、Rust 1.82+。详见根目录 [开发说明.md](开发说明.md)。
 
 ```bash
 pnpm i
 pnpm sidecars
 pnpm dev:tauri
 ```
+
+日常改前端或 `crates/*` 时，可用三终端：`pnpm dev:vite`、`pnpm watch:lib`、`pnpm dev:shell`。详见 [docs/桌面客户端开发态指南.md](docs/桌面客户端开发态指南.md)。
 
 ## 硬约束
 

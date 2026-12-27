@@ -7,6 +7,11 @@ export type { RuntimeInfo };
 let client: LocalSeed | null = null;
 let runtimeCache: RuntimeInfo | null = null;
 
+export function resetRuntime(): void {
+  client = null;
+  runtimeCache = null;
+}
+
 export async function getRuntime(): Promise<RuntimeInfo> {
   if (!runtimeCache) {
     runtimeCache = await invoke<RuntimeInfo>('runtime_info');

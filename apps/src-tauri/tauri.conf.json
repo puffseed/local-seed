@@ -4,7 +4,6 @@
   "version": "1.0.0",
   "identifier": "io.localseed.app",
   "build": {
-    "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:2026",
     "beforeBuildCommand": "pnpm build",
     "frontendDist": "../dist"

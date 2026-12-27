@@ -55,14 +55,13 @@ jobs:
             patchelf libssl-dev rpm file
       - uses: pnpm/action-setup@v4
         with:
-          version: 12.23.0
+          version: 12
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.19.0
+          node-version: 22
           cache: pnpm
-      - uses: dtolnay/rust-toolchain@master
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: 1.100.1
           targets: ${{ matrix.target || '' }}
       - uses: Swatinem/rust-cache@v2
         with:

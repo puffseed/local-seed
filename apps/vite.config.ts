@@ -25,7 +25,8 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: 'ws', host, port: 2027 } : undefined,
     watch: {
-      ignored: ['**/src-tauri/**'],
+      // 排除 Rust 构建产物：workspace 的 target 在仓库根；编译中的 exe/dll 被 watch 会抛 EBUSY
+      ignored: ['**/target/**', '**/src-tauri/**', '**/crates/**'],
     },
   },
   envPrefix: ['VITE_', 'TAURI_ENV_*'],

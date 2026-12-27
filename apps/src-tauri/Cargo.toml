@@ -25,3 +25,8 @@ tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 anyhow.workspace = true
+
+[features]
+default = []
+# 开发态：tauri dev --no-watch --features reload；crates 改动经网关进程热换载，壳不退出
+reload = []

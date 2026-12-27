@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { formatError, getClient, getRuntime, type RuntimeInfo } from './api/client';
+import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import { formatError, getClient, getRuntime, resetRuntime, type RuntimeInfo } from './api/client';
 import type { Capabilities } from '@localseed/shared-types';
 
 const route = useRoute();
@@ -23,16 +24,46 @@ const nav = [
   { to: '/settings', label: '设置' },
 ];
 
-onMounted(async () => {
-  try {
-    runtime.value = await getRuntime();
-    const client = await getClient();
-    caps.value = (await client.capabilities()) as unknown as Capabilities;
-  } catch (e) {
-    bootError.value = formatError(e);
-  } finally {
-    loading.value = false;
+let unlistenReload: UnlistenFn | null = null;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function connectGateway() {
+  loading.value = true;
+  bootError.value = null;
+  let lastError: unknown = null;
+  for (let i = 0; i < 25; i++) {
+    try {
+      resetRuntime();
+      runtime.value = await getRuntime();
+      const client = await getClient();
+      caps.value = (await client.capabilities()) as unknown as Capabilities;
+      loading.value = false;
+      return;
+    } catch (e) {
+      lastError = e;
+      await sleep(200);
+    }
   }
+  bootError.value = formatError(lastError);
+  loading.value = false;
+}
+
+onMounted(async () => {
+  await connectGateway();
+  try {
+    unlistenReload = await listen('gateway-reloaded', () => {
+      void connectGateway();
+    });
+  } catch {
+    /* 非桌面壳或旧版本不支持事件时忽略 */
+  }
+});
+
+onUnmounted(() => {
+  unlistenReload?.();
 });
 </script>
 
@@ -66,9 +97,9 @@ onMounted(async () => {
       <div v-else-if="bootError" class="state state--error">
         <strong>网关未就绪</strong>
         <p>{{ bootError }}</p>
-        <p class="hint">请用 `pnpm dev:tauri` 启动桌面端，并确认 runtime.json 已生成。</p>
+        <p class="hint">请用 `pnpm dev:tauri` 或三终端开发态启动桌面端，并确认 runtime.json 已生成。</p>
       </div>
-      <router-view v-else :caps="caps" :runtime="runtime" />
+      <router-view v-else :key="runtime?.started_at" :caps="caps" :runtime="runtime" />
     </main>
   </div>
 </template>
